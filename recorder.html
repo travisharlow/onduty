@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OnDuty · Meeting Minutes</title>
+<meta name="theme-color" content="#0B2545">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Minutes">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--navy:#0B2545;--red:#B22234;--gold:#D4AF37;--bg:#f7f5f1;--line:#ddd8cf;--mut:#5f6b7a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:#1d1d1d;font:16px/1.5 Inter,system-ui,sans-serif}
+header{background:var(--navy);color:#fff;border-bottom:3px solid var(--gold);padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+header img{width:38px;height:38px;border-radius:9px}
+header b{font:700 20px/1.1 Oswald,sans-serif;letter-spacing:.02em;display:block}
+header small{color:var(--gold);font-size:12px;font-weight:600}
+header .sp{flex:1}
+header a{color:#fff;font-size:14px;font-weight:600;text-decoration:none;border:1px solid #ffffff55;border-radius:10px;padding:6px 10px}
+main{max-width:640px;margin:0 auto;padding:14px 14px calc(env(safe-area-inset-bottom) + 40px)}
+h2{font:700 21px Oswald,sans-serif;letter-spacing:.02em;margin:0 0 8px;color:var(--navy)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.steps span{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 4px;text-align:center;font-size:12.5px;font-weight:700;color:var(--mut)}
+.steps span.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.rec{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 0}
+.rbtn{width:132px;height:132px;border-radius:50%;border:6px solid var(--gold);background:var(--red);color:#fff;font:700 22px Oswald,sans-serif;letter-spacing:.04em;cursor:pointer;box-shadow:0 10px 24px -10px #b2223499;display:grid;place-items:center}
+.rbtn.on{animation:pulse 1.6s infinite}
+.rbtn.paused{background:#6b7480}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #b2223466}70%{box-shadow:0 0 0 22px #b2223400}100%{box-shadow:0 0 0 0 #b2223400}}
+.timer{font:700 30px Oswald,sans-serif;color:var(--navy);letter-spacing:.04em}
+.state{font-size:14px;color:var(--mut);text-align:center}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1 1 0}
+.btn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;font-weight:700;min-height:48px;cursor:pointer;font-size:15px;color:#1d1d1d}
+.btn.navy{background:var(--navy);color:#fff;border-color:var(--navy)}
+.btn.red{background:var(--red);color:#fff;border-color:var(--red)}
+.btn:disabled{opacity:.45}
+#live{min-height:140px;max-height:300px;overflow-y:auto;font-size:15px;white-space:pre-wrap;background:#fbfaf7;border:1px solid var(--line);border-radius:12px;padding:10px}
+#live i{color:var(--mut)}
+.ts{color:var(--mut);font-size:12px;font-variant-numeric:tabular-nums;margin-right:6px}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px;color:var(--navy)}
+label small{font-weight:400;color:var(--mut)}
+input,textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;background:#fff}
+textarea{min-height:110px;resize:vertical}
+#tDisc{min-height:200px}
+.mut{color:var(--mut);font-size:13px}
+.note{background:#fff6dc;border:1px solid var(--gold);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.mrow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.mrow:first-child{border-top:0}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+ <img src="icon-180.png" alt="OnDuty patch">
+ <div><b>Meeting Minutes</b><small id="ed">DC Chiefs Version</small></div>
+ <div class="sp"></div>
+ <a href="./" id="appBtn" style="margin-right:6px">‹ App</a><a href="#" id="newBtn">New</a>
+</header>
+<main>
+ <div class="steps"><span id="s1" class="on">1 · Record</span><span id="s2">2 · Clean up</span><span id="s3">3 · Send</span></div>
+
+ <div class="note" id="noSR" hidden>This browser can't transcribe live. On iPhone, open this page in <b>Safari</b>. On Android, use <b>Chrome</b>. You can still type, or tap the mic on your keyboard, in the boxes below.</div>
+
+ <!-- 1 RECORD -->
+ <section class="card" id="recCard">
+  <h2>Record</h2>
+  <div class="rec">
+   <button class="rbtn" id="rBtn" aria-label="Start recording">RECORD</button>
+   <div class="timer" id="timer">00:00</div>
+   <div class="state" id="rState">Tap Record. Lay the phone face up near the speakers.</div>
+  </div>
+  <div class="row" style="margin-top:6px"><button class="btn" id="pauseBtn" disabled>Pause</button><button class="btn navy" id="stopBtn" disabled>Stop &amp; break it down</button></div>
+  <label style="margin-top:14px">Live transcript <small>· saved on this phone as you go</small></label>
+  <div id="live" aria-live="polite"><span class="mut">Words show up here as people talk.</span></div>
+ </section>
+
+ <!-- 2 CLEAN UP -->
+ <form class="card" id="edCard" hidden>
+  <h2>Clean up</h2>
+  <p class="mut" style="margin:0">We sorted the transcript into discussion, decisions and action items. Fix anything before you send it.</p>
+  <label for="tTitle">Meeting</label><input id="tTitle" placeholder="County chiefs meeting">
+  <div class="row"><div><label for="tDate">Date</label><input id="tDate" type="date"></div><div><label for="tLen">Length</label><input id="tLen" readonly></div></div>
+  <label for="tWho">Attendees</label><input id="tWho" placeholder="Names or departments">
+  <label for="tDisc">Discussion <small>· one paragraph per topic</small></label><textarea id="tDisc"></textarea>
+  <label for="tDec">Decisions and motions <small>· one per line</small></label><textarea id="tDec"></textarea>
+  <label for="tAct">Action items <small>· one per line: who, what, when</small></label><textarea id="tAct"></textarea>
+  <details style="margin-top:10px"><summary class="mut" style="cursor:pointer">Full transcript</summary><textarea id="tRaw" style="min-height:160px;margin-top:6px"></textarea><button type="button" class="btn" id="reSort" style="margin-top:6px;width:100%">Sort it again from the transcript</button></details>
+  <div class="row" style="margin-top:12px"><button type="button" class="btn" id="backRec">Record more</button><button type="submit" class="btn red">Save &amp; continue</button></div>
+ </form>
+
+ <!-- 3 SEND -->
+ <section class="card" id="sendCard" hidden>
+  <h2>Send</h2>
+  <label for="tTo" style="margin-top:0">Email to <small>· separate several with commas</small></label>
+  <input id="tTo" type="email" multiple placeholder="you@yourdept.org">
+  <div class="row" style="margin-top:12px"><button class="btn red" id="mailBtn">Email</button><button class="btn navy" id="shareBtn">Share…</button></div>
+  <div class="row" style="margin-top:8px"><button class="btn" id="copyBtn">Copy text</button><button class="btn" id="dlBtn">Download</button><button class="btn" id="editBtn">Edit</button></div>
+  <p class="mut" id="sMsg" role="status" style="margin:10px 0 0"></p>
+ </section>
+
+ <!-- SAVED -->
+ <section class="card">
+  <h2>My saved minutes</h2>
+  <div id="list"></div>
+  <p class="mut" style="margin:8px 0 0">Saved only on this phone. Nobody else can see them, including the app owner.</p>
+ </section>
+
+ <p class="mut" style="text-align:center">Speech is turned into text by your phone's built-in speech service (Apple on iPhone, Google on Android). Keep the screen on and the page open while recording.<br>© 2026 Travis Harlow. All rights reserved.</p>
+</main>
+
+<script>
+// AREA SETTING: label at the top (match the app's EDITION)
+const EDITION='DC Chiefs Version';
+document.getElementById('ed').textContent=EDITION;
+
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem('odm.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('odm.'+k,JSON.stringify(v))}catch(e){}}};
+const pad=n=>String(n).padStart(2,'0');
+const fmt=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return(h?h+':'+pad(m):pad(m))+':'+pad(s%60)};
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- current meeting ---------- */
+let M=store.get('current',null);
+function fresh(){return{id:'m'+Date.now(),date:ymd(new Date()),title:'',who:'',segs:[],secs:0,disc:'',dec:'',act:'',to:store.get('to',''),sorted:false}}
+if(!M)M=fresh();
+const saveCur=()=>store.set('current',M);
+
+/* ---------- speech ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR)$('noSR').hidden=false;
+let rec=null,on=false,paused=false,interim='',tick=null,startAt=0,base=0,lock=null,lastFinal=0;
+function setStep(n){['s1','s2','s3'].forEach((s,i)=>$(s).classList.toggle('on',i===n-1));$('recCard').hidden=n!==1;$('edCard').hidden=n!==2;$('sendCard').hidden=n!==3;scrollTo({top:0,behavior:'smooth'})}
+function elapsed(){return base+(on&&!paused?(Date.now()-startAt)/1000:0)}
+function drawLive(){const el=$('live');if(!M.segs.length&&!interim){el.innerHTML='<span class="mut">Words show up here as people talk.</span>';return}
+ el.innerHTML=M.segs.map(s=>`<div><span class="ts">${fmt(s.t)}</span>${esc(s.x)}</div>`).join('')+(interim?`<div><i>${esc(interim)}</i></div>`:'');el.scrollTop=el.scrollHeight}
+function drawTimer(){$('timer').textContent=fmt(elapsed())}
+async function keepAwake(){try{if('wakeLock' in navigator)lock=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&on&&!paused)keepAwake()});
+
+function makeRec(){const r=new SR();r.continuous=true;r.interimResults=true;r.lang='en-US';
+ r.onresult=e=>{interim='';for(let i=e.resultIndex;i<e.results.length;i++){const res=e.results[i],txt=res[0].transcript.trim();if(!txt)continue;
+   if(res.isFinal){const t=elapsed();M.segs.push({t:Math.max(0,t-2),x:txt,gap:lastFinal?t-lastFinal:0});lastFinal=t;saveCur()}else interim+=(interim?' ':'')+txt}
+  drawLive()};
+ r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){stopAll();$('rState').textContent='Microphone is blocked. Allow the microphone for this page in your browser settings, then tap Record.'}
+  else if(e.error==='network'){$('rState').textContent='No connection. Transcribing needs signal; it will keep trying.'}};
+ r.onend=()=>{if(on&&!paused){setTimeout(()=>{if(on&&!paused)try{r.start()}catch(e){}},250)}};
+ return r}
+
+function startRec(){if(!SR){$('rState').textContent='Live transcribing is not available in this browser.';return}
+ rec=rec||makeRec();try{rec.start()}catch(e){}
+ on=true;paused=false;startAt=Date.now();keepAwake();
+ $('rBtn').classList.add('on');$('rBtn').classList.remove('paused');$('rBtn').textContent='REC';$('rBtn').setAttribute('aria-label','Recording');
+ $('pauseBtn').disabled=false;$('pauseBtn').textContent='Pause';$('stopBtn').disabled=false;$('rState').textContent='Recording. Keep this page open.';
+ clearInterval(tick);tick=setInterval(()=>{drawTimer();M.secs=elapsed()},1000)}
+function pauseRec(){if(!on)return;if(!paused){base=elapsed();paused=true;try{rec.stop()}catch(e){}
+  $('rBtn').classList.remove('on');$('rBtn').classList.add('paused');$('rBtn').textContent='PAUSED';$('pauseBtn').textContent='Resume';$('rState').textContent='Paused. Tap Resume to keep going.';saveCur()}
+ else{paused=false;startAt=Date.now();try{rec.start()}catch(e){}$('rBtn').classList.add('on');$('rBtn').classList.remove('paused');$('rBtn').textContent='REC';$('pauseBtn').textContent='Pause';$('rState').textContent='Recording. Keep this page open.'}}
+function stopAll(){if(on){base=elapsed();M.secs=base}on=false;paused=false;clearInterval(tick);try{rec&&rec.stop()}catch(e){}try{lock&&lock.release()}catch(e){}lock=null;interim='';
+ $('rBtn').classList.remove('on','paused');$('rBtn').textContent=M.segs.length?'RESUME':'RECORD';$('pauseBtn').disabled=true;$('stopBtn').disabled=!M.segs.length;drawTimer();drawLive();saveCur()}
+
+$('rBtn').onclick=()=>{if(!on)startRec();else pauseRec()};
+$('pauseBtn').onclick=pauseRec;
+$('stopBtn').onclick=()=>{stopAll();if(!M.sorted||!M.disc)breakDown();fillEd();setStep(2)};
+
+/* ---------- break it down (rules only, no AI) ---------- */
+const ACT=/\b(action item|i'll|i will|we'll|we will|he'll|she'll|they'll|will (get|send|call|check|reach|follow|set|schedule|look|put|bring|draft|update|contact|email|order|have)|going to|needs? to|have to|follow[- ]?up|assign(ed)?|responsible for|take care of|reach out|get back to|due|deadline|by (monday|tuesday|wednesday|thursday|friday|saturday|sunday|next week|next month|the end of|end of)|next meeting)\b/i;
+const DEC=/\b(motion|move that|moved to|so moved|second(ed)?|all (those )?in favor|opposed|approved?|passed|carries|carried|agreed|decided|decision|vote[ds]?|unanimous|tabled|adopted)\b/i;
+const TOPIC=/\b(next (item|topic|thing|up)|moving on|move on to|old business|new business|agenda item|item number|first item|last item|other business|roundtable|round table|open floor)\b/i;
+const tidy=s=>{s=s.replace(/\s+/g,' ').trim();if(!s)return s;s=s[0].toUpperCase()+s.slice(1);if(!/[.?!]$/.test(s))s+='.';return s};
+function breakDown(){const segs=M.segs.length?M.segs:($('tRaw').value||'').split(/\n+/).map(x=>({x:x.replace(/^\[\d+:\d+(:\d+)?\]\s*/,''),gap:0}));
+ const paras=[],dec=[],act=[];let cur=[];
+ segs.forEach((s,i)=>{const t=tidy(s.x);if(!t)return;
+  if(cur.length&&(s.gap>8||TOPIC.test(t)||cur.join(' ').length>700)){paras.push(cur.join(' '));cur=[]}
+  cur.push(t);if(DEC.test(t))dec.push(t);else if(ACT.test(t))act.push(t)});
+ if(cur.length)paras.push(cur.join(' '));
+ M.disc=paras.join('\n\n');M.dec=dec.join('\n');M.act=act.join('\n');M.sorted=true;saveCur()}
+function rawText(){return M.segs.map(s=>`[${fmt(s.t)}] ${s.x}`).join('\n')}
+function fillEd(){$('tTitle').value=M.title;$('tDate').value=M.date;$('tWho').value=M.who;$('tLen').value=M.secs?fmt(M.secs):'';$('tDisc').value=M.disc;$('tDec').value=M.dec;$('tAct').value=M.act;$('tRaw').value=rawText()}
+function readEd(){M.title=$('tTitle').value.trim();M.date=$('tDate').value;M.who=$('tWho').value.trim();M.disc=$('tDisc').value;M.dec=$('tDec').value;M.act=$('tAct').value;saveCur()}
+$('reSort').onclick=()=>{if(!M.segs.length||$('tRaw').value!==rawText()){M.segs=$('tRaw').value.split(/\n+/).filter(Boolean).map(l=>{const m=l.match(/^\[(\d+):(\d+)(?::(\d+))?\]\s*(.*)$/);return m?{t:m[3]?(+m[1]*3600+ +m[2]*60+ +m[3]):(+m[1]*60+ +m[2]),x:m[4],gap:0}:{t:0,x:l,gap:0}})}breakDown();fillEd();$('sMsg').textContent=''};
+$('backRec').onclick=()=>{readEd();setStep(1)};
+$('edCard').addEventListener('submit',e=>{e.preventDefault();readEd();saveMeeting();$('tTo').value=M.to||store.get('to','');setStep(3)});
+
+/* ---------- send ---------- */
+function text(){const L=(s)=>s.split('\n').map(x=>x.trim()).filter(Boolean);
+ return `${M.title||'Meeting'} – Minutes\nDate: ${M.date||''}${M.secs?'   Length: '+fmt(M.secs):''}\nAttendees: ${M.who||'-'}\n\nDISCUSSION\n${M.disc.trim()||'-'}\n\nDECISIONS AND MOTIONS\n${L(M.dec).map(x=>'- '+x).join('\n')||'-'}\n\nACTION ITEMS\n${L(M.act).map(x=>'- '+x).join('\n')||'-'}\n\n—\nRecorded with OnDuty Meeting Minutes (${EDITION})`}
+const subj=()=>`${M.title||'Meeting'} minutes ${M.date||''}`.trim();
+function saveTo(){M.to=$('tTo').value.trim();if(M.to)store.set('to',M.to);saveCur();saveMeeting()}
+$('mailBtn').onclick=()=>{saveTo();const body=text();
+ if(body.length>1800&&navigator.clipboard){navigator.clipboard.writeText(body).catch(()=>{});$('sMsg').textContent='Long minutes: your mail app opens with the start of the text, and the full text is copied. Paste it in to be safe.'}
+ else $('sMsg').textContent='Your mail app opened with the minutes. Review and tap Send there.';
+ location.href='mailto:'+encodeURIComponent(M.to).replace(/%2C/g,',').replace(/%40/g,'@')+'?subject='+encodeURIComponent(subj())+'&body='+encodeURIComponent(body.length>1800?body.slice(0,1800)+'\n\n[Full minutes copied: paste here]':body)};
+$('shareBtn').onclick=async()=>{saveTo();if(navigator.share){try{await navigator.share({title:subj(),text:text()});$('sMsg').textContent='Shared.'}catch(e){}}else{$('copyBtn').click()}};
+$('copyBtn').onclick=async()=>{saveTo();try{await navigator.clipboard.writeText(text());$('sMsg').textContent='Copied. Paste it into any email or document.'}catch(e){$('sMsg').textContent='Copy did not work here. Use Download instead.'}};
+$('dlBtn').onclick=()=>{saveTo();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text()],{type:'text/plain'}));a.download=(subj().replace(/[^\w\- ]+/g,'').trim()||'minutes')+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('editBtn').onclick=()=>{fillEd();setStep(2)};
+
+/* ---------- saved list ---------- */
+let saved=store.get('saved',[]);
+function saveMeeting(){saved=saved.filter(x=>x.id!==M.id);saved.unshift(JSON.parse(JSON.stringify(M)));store.set('saved',saved.slice(0,60));drawList()}
+function drawList(){$('list').innerHTML=saved.length?saved.map(m=>`<div class="mrow" data-id="${esc(m.id)}"><div><b>${esc(m.title||'Meeting')}</b><div class="mut">${esc(m.date||'')}${m.secs?' · '+fmt(m.secs):''}</div></div><span class="mut">Open ›</span></div>`).join(''):'<p class="mut" style="margin:0">No saved minutes yet.</p>'}
+$('list').onclick=e=>{const r=e.target.closest('[data-id]');if(!r)return;if(on)stopAll();const m=saved.find(x=>x.id===r.dataset.id);if(!m)return;M=JSON.parse(JSON.stringify(m));base=M.secs||0;saveCur();drawLive();drawTimer();fillEd();setStep(2)};
+$('newBtn').onclick=e=>{e.preventDefault();if(on)stopAll();if(M.segs.length&&!saved.some(x=>x.id===M.id))saveMeeting();M=fresh();base=0;lastFinal=0;saveCur();drawLive();drawTimer();$('rBtn').textContent='RECORD';$('stopBtn').disabled=true;$('rState').textContent='Tap Record. Lay the phone face up near the speakers.';setStep(1)};
+
+/* ---------- start ---------- */
+base=M.secs||0;drawLive();drawTimer();drawList();
+if(M.segs.length){$('rBtn').textContent='RESUME';$('stopBtn').disabled=false;$('rState').textContent='Your last recording was saved. Tap Resume to keep going, or New to start over.'}
+</script>
+</body>
+</html>
