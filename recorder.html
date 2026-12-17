@@ -91,7 +91,8 @@ textarea{min-height:110px;resize:vertical}
   <label for="tDec">Decisions and motions <small>· one per line</small></label><textarea id="tDec"></textarea>
   <label for="tAct">Action items <small>· one per line: who, what, when</small></label><textarea id="tAct"></textarea>
   <details style="margin-top:10px"><summary class="mut" style="cursor:pointer">Full transcript</summary><textarea id="tRaw" style="min-height:160px;margin-top:6px"></textarea><button type="button" class="btn" id="reSort" style="margin-top:6px;width:100%">Sort it again from the transcript</button></details>
-  <div class="row" style="margin-top:12px"><button type="button" class="btn" id="backRec">Record more</button><button type="submit" class="btn red">Save &amp; continue</button></div>
+  <button type="button" class="btn" id="delBtn2" style="width:100%;margin-top:12px;color:var(--red)">Delete this meeting</button>
+  <div class="row" style="margin-top:8px"><button type="button" class="btn" id="backRec">Record more</button><button type="submit" class="btn red">Save &amp; continue</button></div>
  </form>
 
  <!-- 3 SEND -->
@@ -101,6 +102,7 @@ textarea{min-height:110px;resize:vertical}
   <input id="tTo" type="email" multiple placeholder="you@yourdept.org">
   <div class="row" style="margin-top:12px"><button class="btn red" id="mailBtn">Email</button><button class="btn navy" id="shareBtn">Share…</button></div>
   <div class="row" style="margin-top:8px"><button class="btn" id="copyBtn">Copy text</button><button class="btn" id="dlBtn">Download</button><button class="btn" id="editBtn">Edit</button></div>
+  <button class="btn" id="delBtn" style="width:100%;margin-top:8px;color:var(--red)">Delete this meeting</button>
   <p class="mut" id="sMsg" role="status" style="margin:10px 0 0"></p>
  </section>
 
@@ -208,6 +210,13 @@ function saveMeeting(){saved=saved.filter(x=>x.id!==M.id);saved.unshift(JSON.par
 function drawList(){$('list').innerHTML=saved.length?saved.map(m=>`<div class="mrow" data-id="${esc(m.id)}"><div><b>${esc(m.title||'Meeting')}</b><div class="mut">${esc(m.date||'')}${m.secs?' · '+fmt(m.secs):''}</div></div><span class="mut">Open ›</span></div>`).join(''):'<p class="mut" style="margin:0">No saved minutes yet.</p>'}
 $('list').onclick=e=>{const r=e.target.closest('[data-id]');if(!r)return;if(on)stopAll();const m=saved.find(x=>x.id===r.dataset.id);if(!m)return;M=JSON.parse(JSON.stringify(m));base=M.secs||0;saveCur();drawLive();drawTimer();fillEd();setStep(2)};
 $('newBtn').onclick=e=>{e.preventDefault();if(on)stopAll();if(M.segs.length&&!saved.some(x=>x.id===M.id))saveMeeting();M=fresh();base=0;lastFinal=0;saveCur();drawLive();drawTimer();$('rBtn').textContent='RECORD';$('stopBtn').disabled=true;$('rState').textContent='Tap Record. Lay the phone face up near the speakers.';setStep(1)};
+
+
+/* ---------- delete ---------- */
+function delMeeting(btn){if(btn.dataset.arm!=='1'){btn.dataset.arm='1';const t=btn.textContent;btn.textContent='Tap again to delete for good';setTimeout(()=>{btn.dataset.arm='';btn.textContent=t},4000);return}
+ btn.dataset.arm='';btn.textContent='Delete this meeting';if(on)stopAll();saved=saved.filter(x=>x.id!==M.id);store.set('saved',saved);M=fresh();base=0;lastFinal=0;saveCur();drawList();drawLive();drawTimer();
+ $('rBtn').textContent='RECORD';$('stopBtn').disabled=true;$('rState').textContent='Meeting deleted from this phone.';setStep(1)}
+$('delBtn').onclick=()=>delMeeting($('delBtn'));$('delBtn2').onclick=()=>delMeeting($('delBtn2'));
 
 /* ---------- start ---------- */
 base=M.secs||0;drawLive();drawTimer();drawList();
