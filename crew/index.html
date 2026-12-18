@@ -19,7 +19,9 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--navy);color:#fff;font:16px/1.5 Inter,system-ui,sans-serif}
 #app{position:fixed;inset:0;width:100%;height:100%;border:0;display:none;background:#f7f5f1}
-body.standalone #app{display:block}body.standalone main{display:none}
+body.standalone #app{display:block}
+#bar{position:fixed;left:0;right:0;top:0;z-index:5;height:calc(env(safe-area-inset-top) + 40px);padding-top:env(safe-area-inset-top);background:#071a33;display:flex;align-items:center;gap:12px;padding-left:10px;border-bottom:2px solid var(--gold)}#bar[hidden]{display:none}#bar button{border:0;background:var(--gold);color:var(--navy);font-weight:700;border-radius:9px;padding:6px 12px;font-size:15px}#bar span{font:700 16px Oswald,sans-serif;color:#fff}
+#chiefs{position:fixed;left:0;right:0;bottom:0;top:calc(env(safe-area-inset-top) + 40px);width:100%;height:calc(100% - env(safe-area-inset-top) - 40px);border:0;background:#f7f5f1;z-index:4}#chiefs[hidden]{display:none}body.standalone main{display:none}
 main{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 28px) 20px calc(env(safe-area-inset-bottom) + 32px);text-align:center}
 .icon{width:132px;height:132px;border-radius:30px;box-shadow:0 14px 30px -10px #000a,0 0 0 3px var(--gold)}
 h1{font:700 38px/1.05 Oswald,Impact,sans-serif;margin:18px 0 4px;letter-spacing:.02em}
@@ -50,7 +52,9 @@ ol li::before{content:counter(s);width:36px;height:36px;border-radius:50%;backgr
 </style>
 </head>
 <body>
-<iframe id="app" title="OnDuty" allow="clipboard-write"></iframe>
+<iframe id="app" title="OnDuty Crew" allow="clipboard-write"></iframe>
+<div id="bar" hidden><button id="toCrew" type="button">‹ Back to Crew</button><span>Chiefs &amp; EM</span></div>
+<iframe id="chiefs" title="OnDuty Chiefs" allow="clipboard-write" hidden></iframe>
 <main>
  <img class="icon" src="../icon-512.png" alt="OnDuty app icon">
  <h1>OnDuty Crew</h1>
@@ -103,9 +107,17 @@ const $=i=>document.getElementById(i);
 if(standalone&&ready){document.body.classList.add('standalone');let t='';try{t=localStorage.getItem('odcrew.token')||''}catch(e){}$('app').src=APP_URL+(t?'?t='+encodeURIComponent(t):'')}
 /* Keep the chief signed in: the app hands its sign-in token here (iPhone wipes storage inside Google's frame) and asks for it back on launch. */
 const fromGoogle=o=>{try{return /\.googleusercontent\.com$/.test(new URL(o).hostname)}catch(e){return false}};
+// The chiefs app, for chiefs: opened from the crew app's Chiefs & EM button, inside this same icon.
+const CHIEFS_URL='https://script.google.com/macros/s/AKfycbx_4CV8Kax1GIWLWPIhXvj63phKK9qSH93Kw6KzB1narnN-iNCDLag6GntvKeXHabCO/exec';
+const inside=(src,ifr)=>{try{let w=src;for(let i=0;i<5&&w;i++){if(w===ifr.contentWindow)return true;if(w===w.parent)break;w=w.parent}}catch(e){}return false};
+function showChiefs(){const f=$('chiefs');if(!f.src){let t='';try{t=localStorage.getItem('od.token')||''}catch(e){}f.src=CHIEFS_URL+(t?'?t='+encodeURIComponent(t):'')}f.hidden=false;$('bar').hidden=false}
+function showCrew(){$('chiefs').hidden=true;$('bar').hidden=true}
 addEventListener('message',e=>{if(!fromGoogle(e.origin))return;const d=e.data||{};
- try{if(d.onduty==='token'){if(d.token)localStorage.setItem('odcrew.token',String(d.token));else localStorage.removeItem('odcrew.token')}
-  else if(d.onduty==='need-token'){const t=localStorage.getItem('odcrew.token');if(t&&e.source)e.source.postMessage({onduty:'token',token:t},e.origin)}}catch(err){}});
+ const key=inside(e.source,$('chiefs'))?'od.token':'odcrew.token';
+ try{if(d.onduty==='token'){if(d.token)localStorage.setItem(key,String(d.token));else localStorage.removeItem(key)}
+  else if(d.onduty==='need-token'){const t=localStorage.getItem(key);if(t&&e.source)e.source.postMessage({onduty:'token',token:t},e.origin)}
+  else if(d.onduty==='open-chiefs'&&key==='odcrew.token'){if(e.source)e.source.postMessage({onduty:'ok'},e.origin);showChiefs()}}catch(err){}});
+$('toCrew').onclick=showCrew;
 const open=$('openNow');
 if(ready)open.href=APP_URL;else{open.textContent='App link not set yet';open.removeAttribute('href');open.style.opacity=.6}
 
