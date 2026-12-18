@@ -109,6 +109,11 @@ const ready=/^https:\/\/script\.google\.com\//.test(APP_URL);
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const $=i=>document.getElementById(i);
 if(standalone&&ready){document.body.classList.add('standalone');$('app').src=APP_URL}
+/* Keep the chief signed in: the app hands its sign-in token here (iPhone wipes storage inside Google's frame) and asks for it back on launch. */
+const fromGoogle=o=>{try{return /\.googleusercontent\.com$/.test(new URL(o).hostname)}catch(e){return false}};
+addEventListener('message',e=>{if(!fromGoogle(e.origin))return;const d=e.data||{};
+ try{if(d.onduty==='token'){if(d.token)localStorage.setItem('od.token',String(d.token));else localStorage.removeItem('od.token')}
+  else if(d.onduty==='need-token'){const t=localStorage.getItem('od.token');if(t&&e.source)e.source.postMessage({onduty:'token',token:t},e.origin)}}catch(err){}});
 const open=$('openNow');
 if(ready)open.href=APP_URL;else{open.textContent='App link not set yet';open.removeAttribute('href');open.style.opacity=.6}
 
