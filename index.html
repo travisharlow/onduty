@@ -47,10 +47,24 @@ ol li::before{content:counter(s);width:36px;height:36px;border-radius:50%;backgr
 .home i{display:block;width:54px;height:54px;border-radius:13px;margin:0 auto 4px}
 .shot{width:100%;border-radius:30px;display:block}
 .home img{width:54px;height:54px;border-radius:13px;display:block;margin:0 auto 4px}
+#qrBtn{display:none;position:fixed;z-index:7;top:calc(env(safe-area-inset-top) + 10px);right:12px;width:42px;height:42px;border-radius:50%;background:var(--navy);border:2px solid var(--gold);color:var(--gold);padding:0;place-items:center;cursor:pointer;box-shadow:0 4px 12px -4px #000a}
+body.standalone #qrBtn{display:grid}body.bar #qrBtn{top:calc(env(safe-area-inset-top) + 3px);width:34px;height:34px}
+#qrBtn svg{width:22px;height:22px}
+#qrOv{position:fixed;inset:0;z-index:9;background:var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 16px)}#qrOv[hidden]{display:none}
+#qrOv img{max-width:100%;max-height:calc(100vh - 210px);max-height:calc(100dvh - 210px - env(safe-area-inset-top) - env(safe-area-inset-bottom));border-radius:14px;display:block}
+#qrOv .tabs{width:100%;max-width:420px;margin:0}#qrOv .row{display:flex;gap:10px;width:100%;max-width:420px}
+#qrOv .row button{flex:1;min-height:52px;border-radius:14px;font:700 18px Oswald,sans-serif;letter-spacing:.03em;cursor:pointer}
+#qrShare{background:var(--red);color:#fff;border:0;border-bottom:3px solid var(--gold)}#qrClose{background:transparent;color:#fff;border:2px solid #fff6}
 </style>
 </head>
 <body>
 <iframe id="app" title="OnDuty" allow="clipboard-write"></iframe>
+<button id="qrBtn" type="button" aria-label="Show QR code to share this app"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 3h8v8H3zm2 2v4h4V5zm8-2h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zm8-2h2v2h-2zm2 2h2v2h-2zm-2 2h2v2h-2zm4 0h2v4h-4v-2h2zm0-4h2v2h-2zm2 2h2v2h-2z"/></svg></button>
+<div id="qrOv" hidden role="dialog" aria-modal="true" aria-label="Share OnDuty">
+ <div class="tabs" id="qrTabs"><button type="button" data-q="crew">OnDuty Crew</button><button type="button" data-q="chiefs">Chiefs &amp; EM</button></div>
+ <img id="qrImg" alt="QR code">
+ <div class="row"><button type="button" id="qrShare">Share link</button><button type="button" id="qrClose">Close</button></div>
+</div>
 <main>
  <img class="icon" src="icon-512.png" alt="OnDuty app icon">
  <h1>OnDuty</h1>
@@ -128,6 +142,16 @@ $('install').onclick=async()=>{if(!deferred)return;deferred.prompt();await defer
 const share=SHARE_URL||location.href.split('#')[0];
 if(window.QRCode){new QRCode($('qr'),{text:share,width:360,height:360,colorDark:'#0B2545',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}else $('qr').outerHTML='<p style="font-size:14px">'+share+'</p>';
 
+
+/* Share: QR card full screen, to show someone in person. */
+{const Q={chiefs:{img:'qr/chiefs.png',url:'https://travisharlow.github.io/onduty/',t:'OnDuty DC Chiefs Version'},crew:{img:'qr/crew.png',url:'https://travisharlow.github.io/onduty/crew/',t:'OnDuty Crew'}};
+let cur='chiefs';
+const showQ=k=>{cur=k;$('qrImg').src=Q[k].img;$('qrImg').alt='QR code for '+Q[k].t+': '+Q[k].url;document.querySelectorAll('[data-q]').forEach(b=>b.classList.toggle('on',b.dataset.q===k))};
+document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>showQ(b.dataset.q));
+$('qrTabs').hidden=true;$('qrBtn').onclick=()=>{showQ(cur);$('qrOv').hidden=false};
+$('qrClose').onclick=()=>{$('qrOv').hidden=true};
+$('qrShare').onclick=async()=>{const q=Q[cur];try{if(navigator.share){await navigator.share({title:q.t,url:q.url});return}}catch(e){return}try{await navigator.clipboard.writeText(q.url);$('qrShare').textContent='Link copied'}catch(e){prompt('Copy this link',q.url)}};
+new Image().src=Q.chiefs.img;new Image().src=Q.crew.img;}
 if('serviceWorker' in navigator&&!PREVIEW)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
