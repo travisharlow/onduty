@@ -108,7 +108,7 @@ document.getElementById('sub').textContent=EDITION+' · '+REGION+' Fire Chiefs &
 const ready=/^https:\/\/script\.google\.com\//.test(APP_URL);
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const $=i=>document.getElementById(i);
-if(standalone&&ready){document.body.classList.add('standalone');$('app').src=APP_URL}
+if(standalone&&ready){document.body.classList.add('standalone');let t='';try{t=localStorage.getItem('od.token')||''}catch(e){}$('app').src=APP_URL+(t?'?t='+encodeURIComponent(t):'')}
 /* Keep the chief signed in: the app hands its sign-in token here (iPhone wipes storage inside Google's frame) and asks for it back on launch. */
 const fromGoogle=o=>{try{return /\.googleusercontent\.com$/.test(new URL(o).hostname)}catch(e){return false}};
 addEventListener('message',e=>{if(!fromGoogle(e.origin))return;const d=e.data||{};
