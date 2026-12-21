@@ -46,7 +46,7 @@ label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px;color:var(-
 label small{font-weight:400;color:var(--mut)}
 input,textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;background:#fff}
 textarea{min-height:110px;resize:vertical}
-#tDisc{min-height:200px}
+#tDisc{min-height:220px}#tDec,#tAct{min-height:150px}
 .mut{color:var(--mut);font-size:13px}
 .note{background:#fff6dc;border:1px solid var(--gold);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
 .mrow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
@@ -76,6 +76,7 @@ textarea{min-height:110px;resize:vertical}
    <div class="state" id="rState">Tap Record. Lay the phone face up near the speakers.</div>
   </div>
   <div class="row" style="margin-top:6px"><button class="btn" id="pauseBtn" disabled>Pause</button><button class="btn navy" id="stopBtn" disabled>Stop &amp; break it down</button></div>
+  <details class="mut" style="margin-top:10px"><summary style="cursor:pointer">Tips for cleaner minutes</summary><ul style="margin:6px 0 0;padding-left:18px"><li>Say <b>"next item"</b> or <b>"new business"</b> to start a new topic.</li><li>Say names with motions: <b>"Chief Smith moves to approve…"</b>, <b>"seconded by Captain Lee"</b>.</li><li>Say the result: <b>"motion carries"</b>, <b>"motion fails"</b> or <b>"tabled"</b>.</li><li>For tasks, say who, what and when: <b>"Bennington will send the draft by Friday."</b></li></ul></details>
   <label style="margin-top:14px">Live transcript <small>· saved on this phone as you go</small></label>
   <div id="live" aria-live="polite"><span class="mut">Words show up here as people talk.</span></div>
  </section>
@@ -83,13 +84,16 @@ textarea{min-height:110px;resize:vertical}
  <!-- 2 CLEAN UP -->
  <form class="card" id="edCard" hidden>
   <h2>Clean up</h2>
-  <p class="mut" style="margin:0">We sorted the transcript into discussion, decisions and action items. Fix anything before you send it.</p>
+  <p class="mut" style="margin:0">Your phone cleaned up the wording (ums, repeats, acronyms) and sorted it by topic, motions and action items. Blanks (____) are things it couldn't hear, like who seconded. Fix anything before you send it. The full transcript stays word for word.</p>
   <label for="tTitle">Meeting</label><input id="tTitle" placeholder="County chiefs meeting">
   <div class="row"><div><label for="tDate">Date</label><input id="tDate" type="date"></div><div><label for="tLen">Length</label><input id="tLen" readonly></div></div>
   <label for="tWho">Attendees</label><input id="tWho" placeholder="Names or departments">
-  <label for="tDisc">Discussion <small>· one paragraph per topic</small></label><textarea id="tDisc"></textarea>
-  <label for="tDec">Decisions and motions <small>· one per line</small></label><textarea id="tDec"></textarea>
-  <label for="tAct">Action items <small>· one per line: who, what, when</small></label><textarea id="tAct"></textarea>
+  <div class="row"><div><label for="tCall">Called to order</label><input id="tCall" placeholder="7:00 PM"></div><div><label for="tAdj">Adjourned</label><input id="tAdj" placeholder="8:15 PM"></div></div>
+  <label for="tDisc">Discussion <small>· by topic</small></label><textarea id="tDisc"></textarea>
+  <label for="tDec">Motions and decisions <small>· one per line: motion, moved, second, result</small></label><textarea id="tDec"></textarea>
+  <label for="tAct">Action items <small>· one per line: who | what | due</small></label><textarea id="tAct"></textarea>
+  <label for="tNext">Next meeting</label><input id="tNext" placeholder="Date, time and place">
+  <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="tRawOn" style="width:auto"> Attach the full transcript when I send</label>
   <details style="margin-top:10px"><summary class="mut" style="cursor:pointer">Full transcript</summary><textarea id="tRaw" style="min-height:160px;margin-top:6px"></textarea><button type="button" class="btn" id="reSort" style="margin-top:6px;width:100%">Sort it again from the transcript</button></details>
   <button type="button" class="btn" id="delBtn2" style="width:100%;margin-top:12px;color:var(--red)">Delete this meeting</button>
   <div class="row" style="margin-top:8px"><button type="button" class="btn" id="backRec">Record more</button><button type="submit" class="btn red">Save &amp; continue</button></div>
@@ -130,7 +134,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 
 /* ---------- current meeting ---------- */
 let M=store.get('current',null);
-function fresh(){return{id:'m'+Date.now(),date:ymd(new Date()),title:'',who:'',segs:[],secs:0,disc:'',dec:'',act:'',to:store.get('to',''),sorted:false}}
+function fresh(){return{id:'m'+Date.now(),date:ymd(new Date()),title:'',who:'',segs:[],secs:0,disc:'',dec:'',act:'',call:'',adj:'',next:'',raw:false,started:'',to:store.get('to',''),sorted:false}}
 if(!M)M=fresh();
 const saveCur=()=>store.set('current',M);
 
@@ -157,6 +161,7 @@ function makeRec(){const r=new SR();r.continuous=true;r.interimResults=true;r.la
 
 function startRec(){if(!SR){$('rState').textContent='Live transcribing is not available in this browser.';return}
  rec=rec||makeRec();try{rec.start()}catch(e){}
+ if(!M.started){M.started=new Date().toISOString();saveCur()}
  on=true;paused=false;startAt=Date.now();keepAwake();
  $('rBtn').classList.add('on');$('rBtn').classList.remove('paused');$('rBtn').textContent='REC';$('rBtn').setAttribute('aria-label','Recording');
  $('pauseBtn').disabled=false;$('pauseBtn').textContent='Pause';$('stopBtn').disabled=false;$('rState').textContent='Recording. Keep this page open.';
@@ -171,28 +176,106 @@ $('rBtn').onclick=()=>{if(!on)startRec();else pauseRec()};
 $('pauseBtn').onclick=pauseRec;
 $('stopBtn').onclick=()=>{stopAll();if(!M.sorted||!M.disc)breakDown();fillEd();setStep(2)};
 
-/* ---------- break it down (rules only, no AI) ---------- */
-const ACT=/\b(action item|i'll|i will|we'll|we will|he'll|she'll|they'll|will (get|send|call|check|reach|follow|set|schedule|look|put|bring|draft|update|contact|email|order|have)|going to|needs? to|have to|follow[- ]?up|assign(ed)?|responsible for|take care of|reach out|get back to|due|deadline|by (monday|tuesday|wednesday|thursday|friday|saturday|sunday|next week|next month|the end of|end of)|next meeting)\b/i;
-const DEC=/\b(motion|move that|moved to|so moved|second(ed)?|all (those )?in favor|opposed|approved?|passed|carries|carried|agreed|decided|decision|vote[ds]?|unanimous|tabled|adopted)\b/i;
-const TOPIC=/\b(next (item|topic|thing|up)|moving on|move on to|old business|new business|agenda item|item number|first item|last item|other business|roundtable|round table|open floor)\b/i;
-const tidy=s=>{s=s.replace(/\s+/g,' ').trim();if(!s)return s;s=s[0].toUpperCase()+s.slice(1);if(!/[.?!]$/.test(s))s+='.';return s};
-function breakDown(){const segs=M.segs.length?M.segs:($('tRaw').value||'').split(/\n+/).map(x=>({x:x.replace(/^\[\d+:\d+(:\d+)?\]\s*/,''),gap:0}));
- const paras=[],dec=[],act=[];let cur=[];
- segs.forEach((s,i)=>{const t=tidy(s.x);if(!t)return;
-  if(cur.length&&(s.gap>8||TOPIC.test(t)||cur.join(' ').length>700)){paras.push(cur.join(' '));cur=[]}
-  cur.push(t);if(DEC.test(t))dec.push(t);else if(ACT.test(t))act.push(t)});
- if(cur.length)paras.push(cur.join(' '));
- M.disc=paras.join('\n\n');M.dec=dec.join('\n');M.act=act.join('\n');M.sorted=true;saveCur()}
+/* ---------- break it down (rules only, no AI, runs on this phone) ---------- */
+const TITLE='(?:chief|asst\\.? chief|assistant chief|deputy chief|battalion chief|captain|lieutenant|lt\\.?|director|commissioner|mayor|council ?member|sheriff|mr\\.?|mrs\\.?|ms\\.?|dr\\.?)';
+const NAME_RE=new RegExp('\\b'+TITLE+'\\s+[A-Za-z][a-z\'-]+','i');
+const ACRO={ems:'EMS',emt:'EMT',emts:'EMTs',als:'ALS',bls:'BLS',eoc:'EOC',ic:'IC',ics:'ICS',nims:'NIMS',mci:'MCI',nema:'NEMA',fema:'FEMA',sog:'SOG',sogs:'SOGs',sop:'SOP',sops:'SOPs',ppe:'PPE',scba:'SCBA',cad:'CAD',rit:'RIT',par:'PAR',iso:'ISO',nfpa:'NFPA',osha:'OSHA',cpr:'CPR',aed:'AED',hazmat:'hazmat',nws:'NWS',le:'LE',pd:'PD',fd:'FD',vfd:'VFD',dhhs:'DHHS',swat:'SWAT',ept:'EPT',lepc:'LEPC',em:'EM',ecc:'ECC',psap:'PSAP',ahj:'AHJ'};
+const FILL=/(^|\s)(?:um+|uh+|uhm+|erm|er|ah+|hmm+|mm+|mhm)(?=[\s,.?!]|$)[,]?/gi;
+function clean(s){
+ s=String(s||'').replace(/\s+/g,' ').trim();if(!s)return s;
+ s=s.replace(FILL,'$1');
+ // "you know" / "I mean" as filler (keep "do you know", "if you know"...)
+ s=s.replace(/(^|[\s,])(\w+\s)?you know,?(?=\s|$)/gi,(m,a,w)=>w&&/^(do|did|don't|if|what|will|would|you|as|they|we)\s$/i.test(w)?m:a+(w||''));
+ s=s.replace(/(^|[\s,])I mean,?(?=\s)/g,'$1');
+ s=s.replace(/\b(\w+)(?:\s+\1\b)+/gi,'$1');                  // "the the" -> "the"
+ s=s.replace(/\b[a-z]+\b/gi,w=>{const k=w.toLowerCase();return ACRO[k]&&(k.length>2||w===k)&&!(k==='em'&&w!=='em')?ACRO[k]:w});
+ s=s.replace(/\bi\b/g,'I').replace(/\bi'(m|ll|ve|d)\b/g,"I'$1");
+ s=s.replace(/\s+([,.?!])/g,'$1').replace(/,{2,}/g,',').replace(/^[,.\s]+/,'').replace(/\s{2,}/g,' ').trim();
+ if(!s)return s;
+ s=s.replace(/^(?:okay|ok|so|alright|all right|well|and|anyway)\b[,]?\s+(?=\w)/i,'');
+ s=s[0].toUpperCase()+s.slice(1);if(!/[.?!]$/.test(s))s+=/^(?:do|does|did|is|are|was|were|can|could|will|would|should|has|have|who|what|when|where|why|how)\b/i.test(s)?'?':'.';return s}
+const words=s=>s.split(/\s+/).filter(Boolean).length;
+
+const MOT_START=/\b(?:I(?:'d| would)? (?:like to )?(?:make a |entertain a )?motion|I(?:'ll)? move (?:that|to|we)|make a motion|motion to|motion that|move to (?:approve|accept|adopt|table|adjourn)|so moved)\b/i;
+const SECOND=/\b(?:I(?:'ll)? second|second(?:ed)?(?: (?:it|that|the motion|by))?|there(?:'s| is) a second|have a second)\b/i;
+const VOTE=/\b(?:all (?:those )?in favor|any opposed|opposed|aye|ayes|nay|nays|roll call|abstain)\b/i;
+const RES_OK=/\b(?:motion (?:carries|carried|passes|passed)|carries|carried|passes|passed|approved|adopted|so ordered)\b/i;
+const RES_NO=/\b(?:motion fails|fails|failed|defeated)\b/i;
+const RES_TAB=/\btabled?\b/i, RES_WD=/\bwithdr[ae]w/i;
+const UNAN=/\b(?:unanimous(?:ly)?|none opposed|no one opposed|hearing none|no opposition|no nays)\b/i;
+const DECIDE=/\b(?:we(?:'ve)? (?:all )?(?:agreed|decided)|it was (?:agreed|decided)|consensus|everyone agrees|we're going with|decision is)\b/i;
+const ACT=/\b(?:action item|I'll|I will|we'll|we will|he'll|she'll|they'll|will (?:get|send|call|check|reach|follow|set|schedule|look|put|bring|draft|update|contact|email|order|have|work|talk|share|pull|find|write|post|coordinate|review|submit|handle)|is going to|are going to|am going to|needs? to|has to|have to|follow[- ]?up|assign(?:ed)? to|responsible for|take care of|reach out|get back to|deadline|due (?:by|on))\b/i;
+const NOT_ACT=/\?$|\b(?:I will say|I'll say|I'll tell you|I have to say|need to know|have to remember)\b/i;
+const TOPIC=/\b(?:next (?:item|topic|thing|up|on the agenda)|moving on|move on to|old business|new business|unfinished business|agenda item|item number|first item|last item|other business|roundtable|round table|open floor|good of the order|let's talk about|next we have)\b/i;
+const CALL=/\b(?:call(?:ed)? (?:the meeting )?to order|call this meeting to order)\b/i;
+const ADJ=/\b(?:adjourn(?:ed)?|we're adjourned|meeting is adjourned)\b/i;
+const NEXT=/\bnext meeting (?:is|will be|is going to be|is set for|scheduled for)\s+(.+?)[.?!]?$/i;
+const DAYS='monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|tonight|today';
+const MONTHS='january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept|sep|oct|nov|dec';
+const WHEN=new RegExp('\\b(?:(?:by|before|on|until|no later than|at)\\s+)?(?:(?:this|next)\\s+(?:'+DAYS+'|week|month|meeting)|end of (?:the )?(?:day|week|month|quarter|year)|(?:the )?next meeting|(?:'+DAYS+')|(?:'+MONTHS+')\\.? \\d{1,2}(?:st|nd|rd|th)?|\\d{1,2}/\\d{1,2}(?:/\\d{2,4})?|asap|as soon as possible)\\b','i');
+const STOPW=/^(?:I|We|The|That|This|So|And|But|Okay|Ok|Then|Next|Yes|No|Well|Also|If|When|Our|Everyone|Somebody|Someone|Anybody|It|They|He|She|You|Let's|There|Now|Right|Alright|All|Motion)$/;
+function whoOf(s){
+ let m=s.match(new RegExp('\\b('+TITLE+'\\s+[A-Za-z][a-z\'-]+)','i'));if(m)return m[1].replace(/^./,c=>c.toUpperCase());
+ m=s.match(/\b([A-Z][a-z'-]+(?:\s(?:[A-Z][a-z'-]+|County|Fire|FD|EM|PD|Rescue))?)\s+(?:will|'ll|is going to|needs to|has to|said (?:he|she|they)(?:'d| would))\b/);
+ if(m&&!STOPW.test(m[1].split(' ')[0]))return m[1];
+ if(/^(?:I|I'll|I will)\b/.test(s))return 'Speaker';
+ if(/^(?:We|We'll|We will)\b/.test(s))return 'Group';
+ return ''}
+function whenOf(s){const m=s.match(WHEN);return m?m[0].replace(/^(?:by|before|on|until|no later than|at)\s+/i,'').replace(/^./,c=>c.toUpperCase()):''}
+function motionText(s){let m=s.match(/\b(?:motion|move)\s+(?:that|to)\s+(.+)$/i);if(m)return 'To '+m[1].replace(/^(?:we\s+)?/i,'').replace(/[.?!]+$/,'');
+ m=s.match(/\bmotion\s+(?:for|on)\s+(.+)$/i);if(m)return m[1].replace(/[.?!]+$/,'');return s.replace(/[.?!]+$/,'')}
+const fmtClock=d=>d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+function heading(s){const m=s.match(TOPIC);let rest=m?s.slice(m.index+m[0].length):s;rest=rest.replace(/^[\s,:-]*(?:is|on the agenda is|we have|up is|to|about|the)?\s*/i,'').replace(/[.?!]+$/,'');
+ const w=rest.split(/\s+/).filter(Boolean);if(!w.length)return '';let h=w.slice(0,8).join(' ');if(w.length>8)h+='…';return h[0].toUpperCase()+h.slice(1)}
+
+function breakDown(){
+ const segs=M.segs.length?M.segs:($('tRaw').value||'').split(/\n+/).map(x=>({x:x.replace(/^\[\d+:\d+(:\d+)?\]\s*/,''),t:0,gap:0}));
+ const start=M.started?new Date(M.started):null;const at=t=>start?fmtClock(new Date(start.getTime()+(t||0)*1000)):'';
+ const topics=[];let cur={h:'',p:[]};const motions=[],decis=[],acts=[];let mo=null;
+ M.call=M.call||'';M.adj=M.adj||'';M.next=M.next||'';
+ const closeMo=()=>{if(mo){motions.push(mo);(mo.tp.m=mo.tp.m||[]).push(motions.length);mo=null}};
+ const startTopic=h=>{if(cur.p.length||cur.h||cur.m)topics.push(cur);cur={h:h||'',p:[]}};
+ segs.forEach((s,i)=>{const t=clean(s.x);if(!t)return;const n=words(t);
+  if(CALL.test(t)&&!M.call)M.call=at(s.t)||'Yes';
+  if(ADJ.test(t)&&!MOT_START.test(t)){M.adj=at(s.t)||'Yes'}
+  const nx=t.match(NEXT);if(nx)M.next=nx[1].replace(/^./,c=>c.toUpperCase());
+  const proc=(CALL.test(t)||nx||(ADJ.test(t)&&!mo))&&n<=16;
+  // motions: a new motion, or the procedure that follows one
+  if(MOT_START.test(t)&&!/^(?:motion carries|motion passes|motion fails)/i.test(t)){closeMo();
+   mo={text:motionText(t),by:whoOf(t)==='Speaker'?'':(t.match(NAME_RE)||[''])[0],second:'',result:'',unan:false,i,tp:cur};
+   if(/adjourn/i.test(t))M.adj=M.adj||at(s.t);
+   if(n>14)cur.p.push(t);return}
+  if(mo&&i-mo.i<=10){let used=false;
+   if(SECOND.test(t)){mo.second=(t.match(NAME_RE)||[''])[0]||mo.second||'Yes';used=true}
+   if(VOTE.test(t))used=true;
+   if(UNAN.test(t)){mo.unan=true;used=true}
+   if(RES_TAB.test(t)){mo.result='Tabled';used=true}else if(RES_WD.test(t)){mo.result='Withdrawn';used=true}
+   else if(RES_NO.test(t)){mo.result='Failed';used=true}else if(RES_OK.test(t)||(/adjourn/i.test(mo.text)&&ADJ.test(t))){mo.result='Carried';used=true}
+   if(used&&n<=14){if(mo.result)closeMo();return}
+   if(mo.result)closeMo()}
+  else if(mo)closeMo();
+  if(proc)return;
+  if(TOPIC.test(t)||(cur.p.join(' ').length>900)||(s.gap>12&&cur.p.length)){startTopic(TOPIC.test(t)?heading(t):'');if(TOPIC.test(t)&&n<=10)return}
+  if(DECIDE.test(t))decis.push(t);
+  else if(ACT.test(t)&&!NOT_ACT.test(t))acts.push({who:whoOf(t),what:t,when:whenOf(t)});
+  cur.p.push(t)});
+ closeMo();startTopic('');
+ let k=0;M.disc=topics.filter(x=>x.p.length||(x.m&&x.h)).map(x=>{k++;const mm=x.m?(x.p.length?' ':'')+'(See motion'+(x.m.length>1?'s ':' ')+x.m.join(', ')+'.)':'';return (x.h?k+'. '+x.h:k+'. Topic '+k)+'\n'+x.p.join(' ')+mm}).join('\n\n');
+ M.dec=motions.map((m,j)=>`Motion ${j+1}: ${m.text}. Moved: ${m.by||'____'}. Second: ${m.second&&m.second!=='Yes'?m.second:(m.second?'yes (name ____)':'____')}. Result: ${m.result||'____'}${m.unan?', unanimous':''}.`).concat(decis.map(d=>'Agreed: '+d)).join('\n');
+ M.act=acts.map(a=>`${a.who||'____'} | ${a.what} | Due: ${a.when||'____'}`).join('\n');
+ M.sorted=true;saveCur()}
 function rawText(){return M.segs.map(s=>`[${fmt(s.t)}] ${s.x}`).join('\n')}
-function fillEd(){$('tTitle').value=M.title;$('tDate').value=M.date;$('tWho').value=M.who;$('tLen').value=M.secs?fmt(M.secs):'';$('tDisc').value=M.disc;$('tDec').value=M.dec;$('tAct').value=M.act;$('tRaw').value=rawText()}
-function readEd(){M.title=$('tTitle').value.trim();M.date=$('tDate').value;M.who=$('tWho').value.trim();M.disc=$('tDisc').value;M.dec=$('tDec').value;M.act=$('tAct').value;saveCur()}
+function fillEd(){$('tCall').value=M.call||'';$('tAdj').value=M.adj||'';$('tNext').value=M.next||'';$('tRawOn').checked=!!M.raw;$('tTitle').value=M.title;$('tDate').value=M.date;$('tWho').value=M.who;$('tLen').value=M.secs?fmt(M.secs):'';$('tDisc').value=M.disc;$('tDec').value=M.dec;$('tAct').value=M.act;$('tRaw').value=rawText()}
+function readEd(){M.call=$('tCall').value.trim();M.adj=$('tAdj').value.trim();M.next=$('tNext').value.trim();M.raw=$('tRawOn').checked;M.title=$('tTitle').value.trim();M.date=$('tDate').value;M.who=$('tWho').value.trim();M.disc=$('tDisc').value;M.dec=$('tDec').value;M.act=$('tAct').value;saveCur()}
 $('reSort').onclick=()=>{if(!M.segs.length||$('tRaw').value!==rawText()){M.segs=$('tRaw').value.split(/\n+/).filter(Boolean).map(l=>{const m=l.match(/^\[(\d+):(\d+)(?::(\d+))?\]\s*(.*)$/);return m?{t:m[3]?(+m[1]*3600+ +m[2]*60+ +m[3]):(+m[1]*60+ +m[2]),x:m[4],gap:0}:{t:0,x:l,gap:0}})}breakDown();fillEd();$('sMsg').textContent=''};
 $('backRec').onclick=()=>{readEd();setStep(1)};
 $('edCard').addEventListener('submit',e=>{e.preventDefault();readEd();saveMeeting();$('tTo').value=M.to||store.get('to','');setStep(3)});
 
 /* ---------- send ---------- */
-function text(){const L=(s)=>s.split('\n').map(x=>x.trim()).filter(Boolean);
- return `${M.title||'Meeting'} – Minutes\nDate: ${M.date||''}${M.secs?'   Length: '+fmt(M.secs):''}\nAttendees: ${M.who||'-'}\n\nDISCUSSION\n${M.disc.trim()||'-'}\n\nDECISIONS AND MOTIONS\n${L(M.dec).map(x=>'- '+x).join('\n')||'-'}\n\nACTION ITEMS\n${L(M.act).map(x=>'- '+x).join('\n')||'-'}\n\n—\nRecorded with OnDuty Meeting Minutes (${EDITION})`}
+function text(){const L=s=>(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
+ const acts=L(M.act).map(x=>{const p=x.split('|').map(y=>y.trim());return p.length>=3?`[ ] ${p[0]}: ${p[1]} (${p.slice(2).join(' ')})`:'[ ] '+x});
+ const when=[M.call?'Called to order: '+M.call:'',M.adj?'Adjourned: '+M.adj:''].filter(Boolean).join('   ');
+ return `${M.title||'Meeting'} – Minutes (DRAFT)\nDate: ${M.date||''}${M.secs?'   Length: '+fmt(M.secs):''}\n${when?when+'\n':''}Attendees: ${M.who||'-'}\n\nDISCUSSION\n${(M.disc||'').trim()||'-'}\n\nMOTIONS AND DECISIONS\n${L(M.dec).join('\n')||'None'}\n\nACTION ITEMS\n${acts.join('\n')||'None'}\n\nNEXT MEETING\n${M.next||'-'}\n\nDraft minutes. Not official until approved at the next meeting.${M.raw&&M.segs.length?'\n\nFULL TRANSCRIPT\n'+rawText():''}\n\n—\nRecorded with OnDuty Meeting Minutes (${EDITION})`}
 const subj=()=>`${M.title||'Meeting'} minutes ${M.date||''}`.trim();
 function saveTo(){M.to=$('tTo').value.trim();if(M.to)store.set('to',M.to);saveCur();saveMeeting()}
 $('mailBtn').onclick=()=>{saveTo();const body=text();
