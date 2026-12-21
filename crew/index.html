@@ -28,13 +28,13 @@ h1{font:700 38px/1.05 Oswald,Impact,sans-serif;margin:18px 0 4px;letter-spacing:
 .sub{color:var(--gold);font-weight:600;margin:0 0 22px}
 .card{background:#10305a;border:1px solid #23477a;border-radius:18px;padding:18px;margin:14px 0;text-align:left}
 .card h2{font:700 21px Oswald,sans-serif;margin:0 0 10px;letter-spacing:.02em}
+@media (max-height:760px){main{padding-top:calc(env(safe-area-inset-top) + 16px)}.icon{width:84px;height:84px;border-radius:20px}h1{font-size:32px;margin-top:12px}.sub{margin-bottom:12px}}
 ol{margin:0;padding:0;list-style:none;counter-reset:s}
 ol li{counter-increment:s;display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:center;margin:12px 0}
 ol li::before{content:counter(s);width:36px;height:36px;border-radius:50%;background:var(--red);border:2px solid var(--gold);display:grid;place-items:center;font:700 17px Oswald,sans-serif}
 .k{display:inline-flex;align-items:center;gap:6px;background:#fff;color:var(--navy);border-radius:8px;padding:2px 8px;font-weight:700;font-size:14px;white-space:nowrap}
 .k svg{width:16px;height:16px}
 .big{display:block;width:100%;border:0;border-radius:18px;padding:18px;font:700 22px Oswald,sans-serif;letter-spacing:.03em;background:var(--red);color:#fff;border-bottom:4px solid var(--gold);text-decoration:none;text-align:center;cursor:pointer;min-height:64px}
-.ghost{background:transparent;border:2px solid #fff6;border-bottom:2px solid #fff6;font-size:18px;min-height:56px;margin-top:10px}
 .tabs{display:flex;background:#0a1f3c;border-radius:12px;padding:4px;margin-bottom:12px}
 .tabs button{flex:1;border:0;background:none;color:#9fb0c8;font-weight:700;min-height:42px;border-radius:9px;font-size:15px}
 .tabs button.on{background:#fff;color:var(--navy)}
@@ -94,7 +94,7 @@ body.standalone #qrBtn{display:grid}body.bar #qrBtn{top:calc(env(safe-area-inset
   </div>
  </div>
 
- <a class="big ghost" id="openNow" href="#">Open in browser now</a>
+ <a class="big" id="openNow" style="margin-top:12px" href="#">Open in browser now</a>
 
  <div class="card" style="text-align:center" id="shareCard">
   <h2>Share with your crew</h2>
