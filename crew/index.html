@@ -148,7 +148,7 @@ if(window.QRCode){new QRCode($('qr'),{text:share,width:360,height:360,colorDark:
 
 
 /* Share: QR card full screen, to show someone in person. */
-{const Q={chiefs:{img:'../qr/chiefs.png',url:'https://travisharlow.github.io/onduty/',t:'OnDuty DC Chiefs Version'},crew:{img:'../qr/crew.png',url:'https://travisharlow.github.io/onduty/crew/',t:'OnDuty Crew'}};
+{const Q={chiefs:{img:'../qr/chiefs.png',url:'https://ondutycommand.com/',t:'OnDuty DC Chiefs Version'},crew:{img:'../qr/crew.png',url:'https://ondutycommand.com/crew/',t:'OnDuty Crew'}};
 let cur='crew';
 const showQ=k=>{cur=k;$('qrImg').src=Q[k].img;$('qrImg').alt='QR code for '+Q[k].t+': '+Q[k].url;document.querySelectorAll('[data-q]').forEach(b=>b.classList.toggle('on',b.dataset.q===k))};
 document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>showQ(b.dataset.q));
