@@ -822,7 +822,7 @@ function close(){ov.hidden=true}
 ov.addEventListener('click',e=>{if(e.target===ov)close()});
 let txt='';
 function draw(view){const scr=screenName();
- if(view==='welcome'){ov.innerHTML=`<div class="fd-card" role="dialog" aria-label="Welcome"><img class="fd-patch" src="${document.querySelector('img[alt*=patch]')?document.querySelector('img[alt*=patch]').src:''}" alt=""><h2>OnDuty + Command On Scene</h2><p><b>Field demo for review.</b> Run a fire: Respond to Scene, then the ICS Board with its Water, MCI, Benchmarks, Crews map and AAR tabs. ◂ OnDuty (bottom right) goes back.</p><p class="m">Demo department and made-up people only. Buttons that would call, text or send are simulated. Please don't share the link or screenshots outside the review group.</p><p class="m">Tap <b>Demo · Feedback</b> (bottom left) any time to send Chief Harlow a note about the screen you're on.</p><div class="fd-row"><button class="fd-b p" data-x="close">Start</button></div></div>`}
+ if(view==='welcome'){ov.innerHTML=`<div class="fd-card" role="dialog" aria-label="Welcome"><img class="fd-patch" src="${document.querySelector('img[alt*=patch]')?document.querySelector('img[alt*=patch]').src:''}" alt=""><h2>OnDuty + Command On Scene</h2><p><b>Field demo for review.</b> Run a fire: Respond to Scene, then the ICS Board with its Water, MCI, Benchmarks, Crews map and AAR tabs. ◂ OnDuty (bottom right) goes back.</p><p class="m">Demo department and made-up people only. Buttons that would call, text or send are simulated. Please don't share the link or screenshots outside the review group.</p><p class="m">Tap <b>Demo · Feedback</b> (top right) any time to send Chief Harlow a note about the screen you're on.</p><div class="fd-row"><button class="fd-b p" data-x="close">Start</button></div></div>`}
  else{ov.innerHTML=`<div class="fd-card" role="dialog" aria-label="Feedback"><h2>Feedback</h2><p class="m">Screen: <b>${scr.replace(/[<>&]/g,'')}</b></p><textarea id="fdt" placeholder="What's confusing, missing, or should change? What would you use every shift?">${txt.replace(/[<>&]/g,'')}</textarea><div class="fd-row"><button class="fd-b p" data-x="copy">Copy note</button><button class="fd-b" data-x="close">Close</button></div><div id="fdok"></div>
  
  <p class="m" style="margin-top:14px">After you copy it, paste it into a text or email to Chief Harlow.</p></div>`}
@@ -974,5 +974,29 @@ const w=document.createElement('div');w.className='own-wm';w.textContent=`© ${Y
 document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
 document.addEventListener('copy',e=>{if(!e.target.closest||!e.target.closest('input,textarea')){e.preventDefault();try{e.clipboardData.setData('text/plain',`© ${Y} ${OWN}. Confidential. Copying is not permitted.`)}catch(_){}}});
 document.addEventListener('dragstart',e=>{if(e.target.tagName==='IMG')e.preventDefault()});
+}</script>
+<style id="livefit">
+/* Live site: one top bar (way back + feedback) and a screen that always fits, so the tabs stay in view. */
+:root{padding-top:0!important;padding-bottom:0!important;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--odbar:calc(46px + var(--sat));--tabpad:max(18px,var(--sab))}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+.od-bar{position:fixed;top:0;left:0;right:0;height:var(--odbar);z-index:98;box-sizing:border-box;padding:var(--sat) max(10px,env(safe-area-inset-right,0px)) 0 max(10px,env(safe-area-inset-left,0px));background:#071a33;border-bottom:1px solid #1c3a63;display:flex;align-items:center;gap:8px}
+.od-exit{margin-right:auto;min-height:44px;display:flex;align-items:center;padding:0 10px 0 2px;color:#D4AF37;font:700 15px Inter,system-ui,sans-serif;text-decoration:none;white-space:nowrap}
+.od-bar .fd-fab,.od-bar .fd-back{position:static!important;min-height:36px;padding:0 11px;font-size:12px;opacity:1;box-shadow:none;white-space:nowrap}
+body .wrap{display:block!important;padding:0!important;margin:0!important;max-width:none!important}
+body .phone,body.ipad .phone{position:fixed!important;top:var(--odbar)!important;left:0!important;right:0!important;bottom:0!important;width:auto!important;max-width:none!important;height:auto!important;margin:0!important;padding:0 env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)!important;box-sizing:border-box;border:0!important;border-radius:0!important;box-shadow:none!important}
+.phone::before,.phone .sb,.phone .status{display:none!important}
+.phone .screen{border-radius:0!important}
+body .tabbar{padding-bottom:var(--tabpad)!important}
+.own-wm{bottom:calc(var(--tabpad) - 17px)!important}
+.own-exit{display:inline-block;margin-top:14px;color:#D4AF37;font:700 15px Inter,system-ui,sans-serif;padding:10px}
+@media(min-width:768px) and (max-height:560px){body .tabbar{overflow-y:auto;padding-top:8px!important;gap:2px!important;justify-content:flex-start!important;align-content:start!important}body .tabbar button{min-height:52px!important}}
+@media(max-width:374px){.od-exit{font-size:13px}.od-bar{gap:5px}.od-bar .fd-fab,.od-bar .fd-back{padding:0 8px;font-size:11px}}
+</style><script>{
+/* Way back to the OnDuty app: close this window if the app opened it, otherwise load the app page. */
+const leave=e=>{e.preventDefault();try{window.close()}catch(_){}setTimeout(()=>{location.href='../'},250)};
+const link=(cls,txt)=>{const a=document.createElement('a');a.className=cls;a.href='../';a.textContent=txt;a.onclick=leave;return a};
+const bar=document.createElement('div');bar.className='od-bar';bar.append(link('od-exit','‹ Back to app'));
+document.querySelectorAll('body>.fd-fab,body>.fd-back').forEach(x=>bar.append(x));document.body.append(bar);
+const gate=document.querySelector('.own-c');if(gate)gate.append(link('own-exit','‹ Back to app'));
 }</script>
 </body></html>
