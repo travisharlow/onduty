@@ -985,6 +985,7 @@ document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea
 document.addEventListener('copy',e=>{if(!e.target.closest||!e.target.closest('input,textarea')){e.preventDefault();try{e.clipboardData.setData('text/plain',`© ${Y} ${OWN}. Confidential. Copying is not permitted.`)}catch(_){}}});
 document.addEventListener('dragstart',e=>{if(e.target.tagName==='IMG')e.preventDefault()});
 }</script>
+<link rel="stylesheet" href="glow.css">
 <style id="livefit">
 /* Live site: one top bar (way back + feedback) and a screen that always fits, so the tabs stay in view. */
 :root{padding-top:0!important;padding-bottom:0!important;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--odbar:calc(46px + var(--sat));--tabpad:max(18px,var(--sab))}

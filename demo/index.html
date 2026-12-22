@@ -24,8 +24,8 @@
 @media(min-width:768px){body .wrap{grid-template-columns:minmax(0,1fr)!important;padding:0!important;max-width:none!important}.phone{max-width:none!important;width:100%!important;height:100dvh!important;border-radius:0!important;padding:0!important;background:none!important;box-shadow:none!important;position:static!important}.screen{border-radius:0!important}body{background:var(--app)}}
 </style></head><body>
 <script src="fit-audio.js"></script>
-<title>OnDuty – Cell Version v8.0</title>
-<meta name="claude:search" content="Clickable phone-app prototype for a fire and EMS department: members answer calls, choose whether to share location for that call, clock in, run truck checks, log exposures and see plans and add-ons. Navy, red and gold mobile screens beside release notes. A fire department app mock-up.">
+<title>OnDuty – Cell Version v9.0</title>
+<meta name="claude:search" content="Clickable phone, iPad and PC app prototype for a fire and EMS department: members answer calls, see who can come by the hour, send alerts, RSVP to events, hold to talk, run truck checks and browse pre-plans and incident history on a map. Glowing navy, red and gold mobile interface with sample data only.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Oswald:wght@600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
@@ -390,11 +390,11 @@ function fresh(){
  stnChk:{},fuel:[{at:dd(-1),unit:'U-01',gal:41.2,odo:1186}],
  preplans:[['Sample assisted living, 3 stories','Bed-bound residents; FACP at main lobby; Knox box at east door; standpipe in both stairwells','Hydrant 40 ft from main entry'],['Sample school campus','Two gyms; propane at kitchen; Knox box at office; lockdown codes with SRO','Two hydrants on the bus loop'],['Sample rural acreage, horse barn','Hay storage, no hydrant; 1,000 gal pond 300 ft west','Tender shuttle; dry hydrant not installed']],
  hydr:{tot:186,oos:3,due:22},
- calls:[[-1,16,12,'MVC','Hwy 31 and W Maple Rd','250, 210','Two vehicles, no entrapment. Fluids absorbed. Westbound lane reopened 17:45. Watch the shoulder drop-off at that corner.',2,'Capt. A. Lund'],[-1,19,40,'Fire','W Dodge Rd ditch, mile 4','220','Grass fire, about 1/4 acre, out. Check it for rekindle with today\'s wind.',1,'Lt. M. Dorsey'],[-1,22,5,'Alarm','Sample school campus','250','Burnt food in the kitchen. Panel still shows trouble on zone 4; custodian notified.',0,'Capt. A. Lund'],[0,3,18,'Medical','North district','210','Used oxygen and BVM; restocked from North supply.',0,'Medic S. Hale']].map(([dy,h,m,type,loc,units,t,ph,by])=>{const at=dd(dy);at.setHours(h,m);return{at,type,loc,units,t,ph,by}}),
+ calls:[[-1,16,12,'MVC','Hwy 9 and Mill St','250, 210','Two vehicles, no entrapment. Fluids absorbed. Westbound lane reopened 17:45. Watch the shoulder drop-off at that corner.',2,'Capt. A. Lund'],[-1,19,40,'Fire','Farm lane ditch, mile 4','220','Grass fire, about 1/4 acre, out. Check it for rekindle with today\'s wind.',1,'Lt. M. Dorsey'],[-1,22,5,'Alarm','Sample school campus','250','Burnt food in the kitchen. Panel still shows trouble on zone 4; custodian notified.',0,'Capt. A. Lund'],[0,3,18,'Medical','North district','210','Used oxygen and BVM; restocked from North supply.',0,'Medic S. Hale']].map(([dy,h,m,type,loc,units,t,ph,by])=>{const at=dd(dy);at.setHours(h,m);return{at,type,loc,units,t,ph,by}}),
  snaps:[{at:(()=>{const x=dd(-1);x.setHours(18,5);return x})(),by:'Eng. K. Pruitt',t:'Bay door 2 at North stops half open. Use door 1 until fixed.',to:'Handoff',ph:1}],
  hoAck:null,hoAcks:['Capt. A. Lund','Lt. M. Dorsey'],sn:{photo:false,to:'Handoff',ok:false},cl:{ty:'Fire',ph:0},nm:{anon:true},nmDone:false,rcPh:false,
  receipts:[{at:dd(-3),v:'Casey\'s (sample)',amt:58.40,acct:'Apparatus fuel',st:'Awaiting treasurer'},{at:dd(-8),v:'Menards, Omaha',amt:112.17,acct:'Station supplies',st:'Treasurer signed off'}],
- kudos:[{at:dd(-1),from:'Capt. A. Lund',to:'FF/EMT R. Brandt',t:'Calm, clean work at the Hwy 31 wreck. Textbook scene control.'}],
+ kudos:[{at:dd(-1),from:'Capt. A. Lund',to:'FF/EMT R. Brandt',t:'Calm, clean work at the Hwy 9 wreck. Textbook scene control.'}],
  events:[['FF/EMT L. Carver','Birthday',0],['FF/Paramedic N. Ruiz','5 years with the department',2],['Eng. K. Pruitt','Birthday',6]],
  wx:{lvl:'Red Flag Warning',t:'Today 11:00 to 20:00. Gusts to 40 mph, humidity near 15%. Open burning permits are suspended.'},
  byeCus:null,byeLog:[],
@@ -1188,6 +1188,159 @@ V.me=function(){const m=me();const P=PEND();
  return{t:'Me',b:`<button class="idbar" data-a="prof" data-v="${m.id}"><span class="av">${avi(m)}</span><span><b>${esc(m.n)}</b><span class="mut">Badge ${esc(m.badge)} · ${esc(m.r)} · ${esc(m.stn)}</span><br><span class="pill ${S.onDuty?'p-on':'p-off'}" style="margin-top:3px">${S.onDuty?'On duty since '+fmtT(S.clockIn):'Off duty'}</span></span><span class="go">›</span></button><div class="lgrid">`+
  [nrow('exposure',S.wallet.length+' in your wallet · free in Lite',P.exposure,P.exposure,'My Exposure Wallet'),nrow('train','Hours and expirations'),nrow('wellness','Private · 988 · peer support'),nrow('callback','Trade a shift or ask for PTO'),nrow('alertset','Tone, volume, Do Not Disturb'),S.role==='Command'?nrow('byeedit','What members see at clock-out'):'',nrow('plans','Lite, Full, Command, add-ons')].join('')+
  `</div><div class="sec">Try it as</div><div class="chips">${Object.keys(ROLES).map(r=>`<button class="chip ${S.role===r?'on':''}" data-a="xrole" data-v="${r}">${r==='Member'?'Firefighter / EMT':r==='Command'?'Chief':r}</button>`).join('')}</div>`}};
+/* ===== v9.0 (Dec 22, 2026): availability by hour, send alert, incident history, schedule, talk, maps, home hero. All people and places are made up. ===== */
+Object.assign(ic,{grid:P('<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><path d="M17 14v6M14 17h6"/>'),hist:P('<path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.500M4 4v4.500h4.500M12 8v4.500l3 1.500"/>'),mega:P('<path d="M4 10v4h3l8 4V6l-8 4zM18 9.500a4 4 0 0 1 0 5M8 14l1 5h2"/>'),mic:P('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),cal:P('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>'),flame:P('<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-3.500 2-4.500 0 2 1 3 2 3 1.500-2 .5-6 2-9.500z"/>'),msg:P('<path d="M4 5h16v11H10l-5 4v-4H4z"/>')});
+const N9=[['avail','Availability',ic.people],['sendal','Send Alert',ic.mega],['sched','Schedule',ic.cal],['talk','Talk',ic.mic],['history','Incident History',ic.hist]];
+N9.forEach(([k,l,i])=>{MORE.push([k,l,i,'R1']);NM[k]=[l,i]});
+NM.burnp=['Burn Permits',ic.flame];
+GROUPS[0][1].unshift('avail','sched','sendal','talk');
+GROUPS.find(g=>g[0]==='Admin & records')[1].unshift('history');
+
+/* --- who can come, hour by hour. work: hours the member is usually away on weekdays --- */
+const OFFD=[['Lt. W. Faber','Officer, EMT',[7,17],'N'],['FF/EMT L. Carver','FF II, EMT',[8,17],'N'],['FF/EMT B. Haas','FF I, EMT',[8,16],'S'],['FF/Paramedic N. Vance','FF II, Paramedic',[18,24],'N'],['FF/EMT C. Whitley','FF II, EMT, Driver',[8,17],'S'],['EMT G. Osei','EMT',[0,6],'S'],['FF/EMT P. Lindgren','FF I, EMT',[9,18],'N'],['FF/Paramedic J. Becker','FF II, Paramedic, Driver',[7,15],'N'],['FF/EMT A. Moreno','FF I, EMT',[22,24],'S'],['FF T. Quade','FF II, Driver',[9,17],'S'],['Capt. H. Stroud','Officer, FF II, EMT',[6,14],'S'],['FF/EMT I. Marsh','FF I, EMT',[12,20],'N']].map(([n,q,w,s])=>({n,q,w,s}));
+const crewNow=()=>Object.entries(S.crew).flatMap(([u,c])=>c.map(([r,n])=>({n,q:{FF:'FF II, EMT',Medic:'Paramedic',Officer:'Officer, EMT',Driver:'Driver, EMT',EMT:'EMT'}[r]||r,u,duty:1,s:(unit(u)||{}).stn==='South'?'S':'N'})));
+const MYAV={all:['All day',()=>1],day:['Days, 7a to 7p',h=>h>=7&&h<19],night:['Nights, 7p to 7a',h=>h<7||h>=19],off:['Not available',()=>0]};
+const iAm=(day,h)=>MYAV[S.myAv[day]||'all'][1](h);
+const people=()=>{const m=me(),mine=m.id==='201'?'Officer, EMT':m.id==='A.Lund'?'Officer, EMT':'FF II, EMT';const c=crewNow().filter(p=>!p.n.endsWith(m.n));return[{n:m.n+' (you)',q:mine,me:1,s:'N'},...c,...OFFD]};
+const avAt=(p,day,h)=>{if(p.duty)return'd';if(p.me)return S.onDuty&&day===0?'d':iAm(day,h)?'a':'u';const wd=dd(day).getDay();const away=wd===0||wd===6?p.w[0]===0||p.w[1]===24:h>=p.w[0]&&h<p.w[1];return away?'u':'a'};
+const hr12=h=>(h%12||12)+(h%24<12?'a':'p');
+const tally=(day,h)=>{const t={a:0,d:0,u:0};people().forEach(p=>t[avAt(p,day,h)]++);return t};
+const cover=(day,h)=>{const l=people().filter(p=>avAt(p,day,h)==='a');const c=x=>l.filter(p=>p.q.includes(x)).length;return[['Drivers',c('Driver')],['Medics',c('Paramedic')],['EMTs',c('EMT')],['Officers',c('Officer')]]};
+const gapsOf=day=>{const out=[];[0,1,3].forEach(k=>{let a=null;for(let h=0;h<=24;h++){const z=h<24&&cover(day,h)[k][1]===0;if(z&&a==null)a=h;if(!z&&a!=null){out.push(['driver','medic','','officer'][k]+' '+hr12(a)+' to '+hr12(h));a=null}}});return out};
+const dayStrip=(n,sel,act,dots)=>`<div class="days">${Array.from({length:7},(_,i)=>i).map(i=>{const x=dd(i);return`<button class="${sel===i?'on':''}" data-a="${act}" data-v="${i}" aria-pressed="${sel===i}">${x.toLocaleDateString([],{weekday:'short'})}<b>${x.getDate()}</b>${dots&&dots(i)?'<em></em>':''}</button>`}).join('')}</div>`;
+
+/* --- night map of a made-up town; pins are [x,y,color,key,label] on a 360 x 200 sheet --- */
+const PC={red:'255,96,112',gold:'255,200,61',blue:'92,176,255',green:'47,229,138',grey:'150,170,200'};
+const nmap=(pins,sel,act,cap)=>`<div class="card nmap"><svg viewBox="0 0 360 200" role="group" aria-label="Map of the sample district"><rect width="360" height="200" fill="#071a38"/><path d="M0 0h360v200H0z" fill="none"/>
+<path d="M-5 158C60 128 88 178 150 160S250 122 365 146V205H-5z" fill="#0a2d5c"/><g stroke="#1d467f" stroke-width="1.500" fill="none"><path d="M0 34H360M0 118H360M40 0V200M212 0V200M300 0V200M150 34V118M250 34V118M40 60H212M212 92H360"/></g>
+<g stroke="#3f7cc9" stroke-width="3.500" fill="none"><path d="M0 78H360M104 0V200M0 4L360 196"/></g><path d="M22 14H336V148L262 188H22z" fill="rgba(255,200,61,.05)" stroke="#ffc83d" stroke-width="1.500" stroke-dasharray="6 5"/>
+<g fill="#9db9de" font-size="9" font-family="Inter,sans-serif"><text x="116" y="27">Riverton Fire District (sample)</text><text x="306" y="74">Hwy 9</text><text x="196" y="180">River</text></g>
+${pins.map(([x,y,c,k,l])=>`<g class="pn" data-a="${act}" data-v="${esc(k)}" transform="translate(${x} ${y})"><title>${esc(l)}</title><circle r="15" fill="rgba(${PC[c]},${sel===k?.5:.2})"/><circle r="${sel===k?8:5.5}" fill="rgb(${PC[c]})" stroke="#fff" stroke-width="${sel===k?2.5:1.300}"/></g>`).join('')}</svg>${cap?`<div class="cap">${cap}</div>`:''}</div>`;
+const TC={Fire:'red',MVC:'gold',Medical:'blue',Alarm:'green'};
+const tcol=t=>TC[t]||'grey';
+
+const HIST=[[2,14,20,'Fire','1200 block Mill St','230, 250','Kitchen fire, held to the stove. Under control in 11 minutes.',8,96,60],[3,8,5,'Medical','North district','210','Transport. Restocked from North supply.',4,60,46],[4,17,44,'MVC','Hwy 9 at River Rd','230, 211','Two vehicles, one lane closed 40 minutes.',9,236,80],[5,2,31,'Alarm','Sample school campus','250','Detector fault on zone 4. Panel reset.',6,150,100],[6,11,12,'Medical','South district','211','Lift assist, no transport.',3,206,132],[8,19,3,'Fire','Farm lane, west of town','220, 240','Grass fire, half an acre, out on arrival of tanker.',7,48,108],[9,6,50,'Medical','North district','210','Transport.',4,128,44],[11,15,27,'Alarm','Riverton Assisted Living','250, 210','Burnt food. Crew ventilated the second floor.',8,266,60],[14,21,38,'MVC','Mill St at Hwy 9','230, 210','Fluids absorbed, tow on scene.',6,104,78],[17,13,9,'Medical','South district','211','Transport.',4,248,116],[21,4,15,'Fire','300 block Depot Ave','250, 230, 210','Garage fire. Mutual aid tanker used.',14,184,66],[26,10,41,'Medical','North district','212','Transport.',3,72,72]].map(([d,h,m,type,loc,units,t,rs,x,y],i)=>{const at=dd(-d);at.setHours(h,m,0,0);return{k:'h'+i,at,type,loc,units,t,rs,x,y}});
+const LP=[[196,46],[40,130],[150,100],[80,50]];
+const histAll=()=>S.calls.filter(c=>c.at<=new Date()).map((c,i)=>({...c,k:'c'+i,x:(LP[i]||[170+i*14%90,112])[0],y:(LP[i]||[0,112])[1]})).concat(HIST).sort((a,b)=>b.at-a.at);
+
+const PRE=[['Riverton Assisted Living','Occupancy, 3 stories','40 Garden Way',266,60,'0.8',['Bed-bound residents on floors 2 and 3','Fire panel in the main lobby, Knox box at the east door','Standpipe in both stairwells'],'Hydrant 40 ft from the main entry'],['Sample school campus','School','600 Mill St',150,100,'0.4',['Two gyms, propane at the kitchen','Knox box at the office','Lockdown plan with the school officer'],'Two hydrants on the bus loop'],['Riverton Grain Co-op','Industrial','12 Depot Ave',192,72,'1.1',['Grain dust: explosion risk, no saws inside','Anhydrous tanks on the north side','Power shutoff at the scale house'],'Hydrant at Depot and Mill, 600 ft lay'],['Mill Street Lofts','Apartments','1210 Mill St',96,60,'0.3',['Lightweight truss roof','24 units, one stair on the west side'],'Hydrant at the front door'],['Rural acreage, horse barn','Farm','Farm lane, west of town',48,108,'4.2',['Hay storage','Gate code is with dispatch'],'No hydrant. Pond 300 ft west, tender shuttle'],['Hwy 9 Fuel Stop','Fuel','Hwy 9 at River Rd',236,80,'1.6',['Emergency fuel shutoff left of the door','Two 10,000 gal tanks under the lot'],'Hydrant across Hwy 9, close the road first']].map(([n,ty,ad,x,y,mi,hz,w])=>({n,ty,ad,x,y,mi:+mi,hz,w}));
+
+const v9state=s=>{const at=(d,h,m=0)=>{const x=dd(d);x.setHours(h,m,0,0);return x};
+ Object.assign(s,{myAv:{},avDay:0,avHr:null,avQ:'',quick:['avail','calls','check','sendal','sched','talk','report','snapfab'],hisT:'All',hisD:30,hisK:null,preQ:'',preS:'Name',preK:null,burnK:null,
+ al:{g:['North','South'],who:'all',kind:'Information',msg:'',warn:'',sent:null},schDay:0,ch:'Station',tx:null,
+ evts:[{d:0,at:at(0,19),t:'Company drill: hose advance',ty:'Training',loc:'Station North',y:9,m:2,n:3},{d:1,at:at(1,18,30),t:'Officer meeting',ty:'Meeting',loc:'Station North',y:5,m:1,n:0},{d:3,at:at(3,9),t:'Annual hose testing',ty:'Equipment',loc:'Station South',y:6,m:3,n:2},{d:4,at:at(4,10),t:'Smoke alarm door-to-door',ty:'Community',loc:'Mill Street',y:7,m:4,n:5},{d:6,at:at(6,19),t:'EMS refresher: airway',ty:'Training',loc:'Station North',y:11,m:0,n:4}],
+ talks:[{n:'Lt. M. Dorsey',ch:'Station',t:'Tanker is back from fueling. Parking it in bay two.'},{n:'Eng. J. Ortiz',ch:'Station',t:'Drill starts at seven. Bring your gloves and hood.'},{n:'Capt. A. Lund',ch:'Officers',t:'Reserve rescue is ready if we need the swap.'}],
+ burns:[{n:'Permit 26-118',a:'Rural lot, west of town',x:48,y:120,until:dd(0),h:'6 PM'},{n:'Permit 26-117',a:'Farm ditch, north district',x:160,y:42,until:dd(3),h:'6 PM'},{n:'Permit 26-115',a:'Brush pile, River Rd',x:246,y:100,until:dd(12),h:'6 PM'},{n:'Permit 26-109',a:'Field edge, Hwy 9 east',x:300,y:88,until:dd(-5),h:'6 PM'}]});return s};
+(()=>{const f9=fresh;fresh=()=>v9state(f9());v9state(S)})();
+const burnSt=p=>p.until<today?['Expired','s-mut','grey']:S.wx?['On hold: Red Flag','s-bad','red']:['OK to burn','s-ok','green'];
+
+const ALG={North:p=>p.s==='N',South:p=>p.s==='S',Officers:p=>/Officer/.test(p.q)};
+const nowH=()=>new Date().getHours();
+const alTo=()=>people().filter(p=>!p.me&&S.al.g.some(g=>ALG[g](p))&&(S.al.who==='all'||S.al.who==='off'&&!p.duty||S.al.who==='av'&&avAt(p,0,nowH())==='a'));
+const CANNED=[['Callback','Callback: we need two more for station coverage. Reply if you can come in.'],['Storm staffing','Storm staffing tonight. Update your availability in OnDuty now.'],['Training moved','Tonight\'s drill has moved. Check the schedule for the new time.'],['Station closed','Station bay is closed for repairs. Respond to the other station until further notice.']];
+const quickDef={snapfab:['Snap',ic.cam],calls:['Log a Call',ic.radio],report:['Fix-It',ic.wrench],check:['Truck Check',ic.truck],history:['History',ic.hist],pre:['Pre-plans',ic.map],numbers:['Numbers',ic.phone],burnp:['Burns',ic.flame],lib:['Library',ic.book],callback:['PTO',ic.people]};
+const qk9=k=>quickDef[k]||NM[k];
+const okFor=k=>k!=='sendal'||isOff();
+
+Object.assign(V,{
+avail(){const day=S.avDay,h=S.avHr??(day===0?nowH():12),t=tally(day,h),tot=people().length,g=gapsOf(day),cv=cover(day,h);const q=S.avQ.toLowerCase();
+ const NMS={d:['On duty','s-d'],a:['Available','s-a'],u:['Unavailable','s-u']};
+ const l=people().map(p=>[p,avAt(p,day,h)]).filter(([p])=>(p.n+' '+p.q).toLowerCase().includes(q)).sort((a,b)=>'dau'.indexOf(a[1])-'dau'.indexOf(b[1]));
+ return{t:'Availability',b:`${toast()}${dayStrip(7,day,'avd')}
+ <div class="card"><div class="row"><b style="font:700 19px Oswald,Inter,sans-serif">${day===0&&h===nowH()?'Now':dd(day).toLocaleDateString([],{weekday:'long'})}, ${hr12(h)}m</b><span class="mut">Tap any hour</span></div>
+ <div class="gc" style="margin-top:10px;cursor:default;text-align:center"><span class="s-a"><b>${t.a}</b>available</span><span class="s-d"><b>${t.d}</b>on duty</span><span class="s-u"><b>${t.u}</b>unavailable</span></div>
+ <div class="hrs">${Array.from({length:24},(_,i)=>{const z=tally(day,i);return`<button class="${i===h?'on':''}" data-a="avh" data-v="${i}" title="${hr12(i)}m: ${z.a} available, ${z.d} on duty, ${z.u} unavailable" aria-label="${hr12(i)}m: ${z.a} available, ${z.d} on duty, ${z.u} unavailable">${['u','a','d'].map(k=>z[k]?`<i class="${k}" style="height:${z[k]/tot*94}%"></i>`:'').join('')}</button>`}).join('')}</div>
+ <div class="hax"><span>12a</span><span>6a</span><span>12p</span><span>6p</span><span>12a</span></div>
+ <div class="leg"><span><i style="background:#12a968"></i>Available</span><span><i style="background:#2f8fff"></i>On duty</span><span><i style="background:#47597a"></i>Unavailable</span></div></div>
+ <div class="card"><b>Can a second crew roll at ${hr12(h)}m?</b><div class="mut">Off-duty members who are available, by what they can do</div><div class="cov">${cv.map(([n,c])=>`<div class="${c?'':'thin'}"><b>${c}</b>${n}</div>`).join('')}</div>
+ <div class="gap ${g.length?'':'ok'}">${g.length?'⚠ Gaps this day: no off-duty '+g.join('; no off-duty ')+'.':'✓ Drivers, medics and officers are covered all day.'}</div>${g.length&&isOff()?`<button class="btn red" style="margin-top:10px" data-a="avask">Ask for coverage</button>`:''}</div>
+ <div class="card"><b>My availability, ${day===0?'today':dd(day).toLocaleDateString([],{weekday:'long'})}</b><div class="chips" style="margin:10px 0 0">${Object.entries(MYAV).map(([k,[n]])=>`<button class="chip ${(S.myAv[day]||'all')===k?'on':''}" data-a="avm" data-v="${k}">${n}</button>`).join('')}</div></div>
+ <input id="avq" class="tq" type="search" placeholder="Search ${tot} members or a skill" aria-label="Search members" autocomplete="off" value="${esc(S.avQ)}">
+ <div class="card mlist" style="margin-top:8px">${l.map(([p,s])=>`<div class="mm ${NMS[s][1]}"><span class="dot">${ini(p.n.replace(' (you)','').split(' ').slice(-2).join(' '))}</span><span><b>${esc(p.n)}</b><span class="mut">${esc(p.q)}</span></span><span class="mut" style="text-align:right">${NMS[s][0]}${p.u?'<br>Unit '+p.u:''}</span>${p.me?'':`<button class="rb" data-a="avc" data-v="${esc(p.n)}" aria-label="Call ${esc(p.n)}">${ic.phone}</button>`}</div>`).join('')||'<span class="mut">No member matches.</span>'}</div>
+ <p class="mut">Shows who said they can come. It never shows where anyone is.</p>`}},
+
+sendal(){if(!isOff())return{t:'Send Alert',b:'<div class="card">Officers send alerts. Ask your shift officer.</div>'};const a=S.al,n=alTo().length;
+ if(a.sent)return{t:'Send Alert',b:`<div class="done"><div class="ck">✓</div><h2 style="font:700 24px Oswald,Inter,sans-serif;margin:0 0 6px">Alert ready for ${a.sent.n} members</h2><p class="mut">Demo: no real message went out. In the live app you watch each phone show delivered, seen and answered here.</p></div><div class="card"><b>${esc(a.sent.kind)}</b><div style="margin-top:4px">${esc(a.sent.msg)}</div></div><button class="btn" data-a="alnew">New alert</button>`};
+ return{t:'Send Alert',b:`<div class="sec" style="margin-top:0">Who gets it</div><div class="card">${[['North','Station North'],['South','Station South'],['Officers','Officers']].map(([k,l])=>`<label class="sw"><span><b>${l}</b><span class="mut">${people().filter(p=>!p.me&&ALG[k](p)).length} members</span></span><input type="checkbox" id="ag${k}" data-a="alg" data-v="${k}" ${a.g.includes(k)?'checked':''}></label>`).join('')}</div>
+ <div class="chips">${[['all','Everyone'],['off','Off duty only'],['av','Available now']].map(([k,l])=>`<button class="chip ${a.who===k?'on':''}" data-a="alw" data-v="${k}">${l}</button>`).join('')}</div>
+ <div class="reach"><b>${n}</b><span class="mut">members will get this</span></div>
+ <div class="sec">Message</div><div class="chips">${['Information','Callback','Urgent'].map(k=>`<button class="chip ${a.kind===k?'on':''}" data-a="alk" data-v="${k}">${k}</button>`).join('')}</div>
+ <textarea id="almsg" rows="4" maxlength="300" aria-label="Alert message" placeholder="What is happening, where, and what you need.">${esc(a.msg)}</textarea><div class="mut" id="alct" style="text-align:right">${a.msg.length} of 300</div>
+ <div class="chips" style="margin-top:8px">${CANNED.map(([l],i)=>`<button class="chip" data-a="alc" data-v="${i}">${l}</button>`).join('')}</div>
+ ${a.warn?`<div class="chatwarn">${esc(a.warn)}</div>`:''}
+ <div class="row" style="gap:8px;margin-top:12px"><button class="btn" style="flex:1" data-a="alhear">Hear it first</button><button class="btn red" style="flex:1" data-a="alsend">Send to ${n}</button></div>
+ <p class="mut">${a.kind==='Urgent'?'Urgent sounds the call alarm, even on silent.':'Sends as a normal notification and does not sound the call alarm.'} Real 911 calls come from dispatch, not from this screen. No patient information.</p>`}},
+
+history(){const all=histAll().filter(c=>c.at>=dd(-S.hisD)),ty=['All',...Object.keys(TC)],l=all.filter(c=>S.hisT==='All'||c.type===S.hisT);
+ return{t:'Incident History',b:`<div class="chips">${[7,30].map(d=>`<button class="chip ${S.hisD===d?'on':''}" data-a="hid" data-v="${d}">Last ${d} days</button>`).join('')}</div>
+ ${nmap(l.map(c=>[c.x,c.y,tcol(c.type),c.k,c.type+', '+fmtD(c.at)]),S.hisK,'hik','Medical calls show the district only, never the address.')}
+ <div class="chips">${ty.map(t=>`<button class="chip ${S.hisT===t?'on':''}" data-a="hit" data-v="${t}">${t} ${t==='All'?all.length:all.filter(c=>c.type===t).length}</button>`).join('')}</div>
+ ${l.map(c=>`<button class="card hrow ${S.hisK===c.k?'hi9':''}" id="p-${c.k}" data-a="hik" data-v="${c.k}" aria-expanded="${S.hisK===c.k}" style="--c:${PC[tcol(c.type)]}"><i></i><span><b>${esc(c.type)}</b><span class="mut">${fmtD(c.at)}, ${fmtT(c.at)} · ${esc(c.loc)}</span>${S.hisK===c.k?`<span class="det">${esc(c.t)}<br><span class="mut">Units ${esc(c.units)}${c.rs?' · '+c.rs+' responders':''}</span></span>`:''}</span></button>`).join('')||'<p class="mut">No calls of this type in that range.</p>'}`}},
+
+pre(){const h=S.hydr,q=S.preQ.toLowerCase();const l=PRE.filter(p=>(p.n+p.ty+p.ad+p.hz.join()).toLowerCase().includes(q)).sort((a,b)=>S.preS==='Distance'?a.mi-b.mi:S.preS==='Type'?a.ty.localeCompare(b.ty):a.n.localeCompare(b.n));
+ return{t:'Pre-plans & Hydrants',b:`${nmap(l.map(p=>[p.x,p.y,'blue',p.n,p.n]),S.preK,'prk','Tap a pin to open its plan.')}
+ <input id="preq" class="tq" type="search" placeholder="Search a building, street or hazard" aria-label="Search pre-plans" autocomplete="off" value="${esc(S.preQ)}">
+ <div class="chips" style="margin-top:8px">${['Name','Distance','Type'].map(x=>`<button class="chip ${S.preS===x?'on':''}" data-a="prs" data-v="${x}">${x}</button>`).join('')}</div>
+ ${l.map(p=>`<button class="card hrow ${S.preK===p.n?'hi9':''}" data-a="prk" data-v="${esc(p.n)}" aria-expanded="${S.preK===p.n}" style="--c:${PC.blue}"><i></i><span><b>${esc(p.n)}</b><span class="mut">${esc(p.ty)} · ${esc(p.ad)}</span>${S.preK===p.n?`<span class="det">${p.hz.map(x=>'⚠ '+esc(x)).join('<br>')}<br><b style="margin-top:8px">Water</b>${esc(p.w)}</span>`:''}</span><span class="mut">${p.mi} mi</span></button>`).join('')||'<p class="mut">No plan matches.</p>'}
+ <div class="kpis"><div class="kpi"><b>${h.tot}</b><span class="mut">Hydrants mapped</span></div><div class="kpi al"><b>${h.oos}</b><span class="mut">Out of service</span></div></div>
+ <p class="mut">${h.due} hydrants are due for flow testing this year.</p>`}},
+
+burnp(){return{t:'Burn Permits',b:`${toast()}${S.wx?`<div class="wx"><b>⚠ ${esc(S.wx.lvl)}: burning is on hold</b>Every open permit is paused until the warning ends.</div>`:''}
+ ${nmap(S.burns.map(p=>[p.x,p.y,burnSt(p)[2],p.n,p.n]),S.burnK,'bpk','A smoke report near a pin may be a permitted burn. Check it before you roll heavy.')}
+ ${S.burns.map(p=>{const s=burnSt(p);return`<button class="card hrow ${S.burnK===p.n?'hi9':''}" data-a="bpk" data-v="${esc(p.n)}" style="--c:${PC[s[2]]}"><i></i><span><b>${esc(p.n)}</b><span class="mut">${esc(p.a)}<br>${p.until<today?'Ended':'Until'} ${fmtD(p.until)}, ${p.h}</span></span><span class="st ${s[1]}">${s[0]}</span></button>`}).join('')}
+ ${isOff()?'<button class="btn" data-a="bpnew">Issue a permit (demo)</button>':''}`}},
+
+sched(){const d=S.schDay,ev=S.evts.filter(e=>e.d===d).sort((a,b)=>a.at-b.at),nx=S.evts.filter(e=>e.d>d).sort((a,b)=>a.at-b.at),op=S.reqs.filter(r=>!r.award&&days(r.date)===d);
+ const card=e=>{const y=e.y+(e.me==='y'),m=e.m+(e.me==='m'),n=e.n+(e.me==='n');return`<div class="card"><div class="row"><b>${esc(e.t)}</b><span class="st s-warn">${esc(e.ty)}</span></div><div class="mut">${e.d===d?'':e.at.toLocaleDateString([],{weekday:'long'})+', '}${fmtT(e.at)} · ${esc(e.loc)}</div><div class="rs">${[['y','Going','s-a',y],['m','Maybe','s-d',m],['n','Can\'t','s-u',n]].map(([k,l,c,v])=>`<button class="${c} ${e.me===k?'on':''}" data-a="rsv" data-v="${S.evts.indexOf(e)}|${k}" aria-pressed="${e.me===k}">${l} ${v}</button>`).join('')}</div></div>`};
+ return{t:'Schedule',b:`${toast()}${dayStrip(7,d,'scd',i=>S.evts.some(e=>e.d===i)||S.reqs.some(r=>!r.award&&days(r.date)===i))}
+ ${ev.map(card).join('')}${op.map(r=>`<div class="card"><div class="row"><b>Open shift: ${esc(r.seat)}</b><span class="st s-bad">Needs cover</span></div><div class="mut">${esc(r.shift)} · Station ${esc(r.stn)}</div><button class="btn" style="margin-top:10px" data-a="nav" data-v="callback">View request</button></div>`).join('')}
+ ${ev.length||op.length?'':'<div class="card mut">Nothing scheduled this day.</div>'}
+ ${nx.length?`<div class="sec">Coming up</div>${nx.map(card).join('')}`:''}
+ ${isOff()?`<div class="sec">Add an event</div><form class="card" data-f="ev9"><label class="f" for="evt" style="margin-top:0">What</label><input id="evt" placeholder="Pump operations drill"><label class="f" for="evh">Time on the selected day</label><input id="evh" type="time" value="19:00"><button class="btn red" type="submit" style="margin-top:12px">Add to schedule</button></form>`:''}`}},
+
+talk(){const chs=['Station',...(isOff()?['Officers']:[]),'Events'];if(!chs.includes(S.ch))S.ch='Station';const l=S.talks.filter(t=>t.ch===S.ch);
+ return{t:'Talk',b:`<div class="chips">${chs.map(c=>`<button class="chip ${S.ch===c?'on':''}" data-a="tkch" data-v="${c}">${c}</button>`).join('')}</div>
+ <button class="ptt" id="ptt" aria-label="Hold to talk">${ic.mic}<span>HOLD TO TALK</span></button><div class="pttm" id="pttm" role="status">${esc(S.tx||'Ready on '+S.ch)}</div>
+ <div class="alert" style="cursor:default;margin-top:14px">Not for fireground orders. Use your radio on a call.</div>
+ <div class="sec">Recent on ${esc(S.ch)}</div>${l.map(t=>`<div class="card mm" style="padding:10px 14px"><span><b>${esc(t.n)}</b><span class="mut">${esc(t.t)}</span></span>${t.mine?'':`<button class="rb" data-a="tkpl" data-v="${S.talks.indexOf(t)}" aria-label="Play message from ${esc(t.n)}">▶</button>`}</div>`).join('')||'<p class="mut">Nothing yet.</p>'}
+ <p class="mut">Demo: the button works, but your voice is not recorded or sent.</p>`}},
+
+quick9(){const all=[...new Set([...Object.keys(quickDef),...N9.map(x=>x[0]),'handoff','duty','wellness','tasks'])].filter(okFor);
+ return{t:'My shortcuts',b:`<div class="mut" style="margin-bottom:8px">Pick up to 8 for your home screen. ${S.quick.length} picked.</div><div class="card mlist">${all.map(k=>`<label class="sw"><span><b>${esc(qk9(k)[0])}</b></span><input type="checkbox" id="qs-${k}" data-a="qks" data-v="${k}" ${S.quick.includes(k)?'checked':''} ${!S.quick.includes(k)&&S.quick.length>=8?'disabled':''}></label>`).join('')}</div>`}}
+});
+
+/* home: who you are, who can come, then one tap to the work */
+(()=>{const h9=V.home;V.home=function(){const v=h9();const m=me(),h=nowH(),t=tally(0,h),st=S.onDuty?['On duty','s-d']:iAm(0,h)?['Available','s-a']:['Unavailable','s-u'];
+ const hero=`<div class="gh"><button class="face ${st[1]}" data-a="nav" data-v="avail" aria-label="${st[0]}. Change my availability">${avi(m)}<span>${st[0]}</span></button><div><div class="hi">Good ${h<12?'morning':h<17?'afternoon':'evening'}</div><h2>${esc(m.n)}</h2><div class="mut">${esc(m.r)} · Station ${esc(m.stn)}</div></div>
+ <button class="gc" data-a="nav" data-v="avail" aria-label="Open availability"><span class="s-a"><b>${t.a}</b>available</span><span class="s-d"><b>${t.d}</b>on duty</span><span class="s-u"><b>${t.u}</b>unavailable</span></button></div>`;
+ const quick=`<div class="sech"><div class="sec">Quick</div><button class="lnk" data-a="nav" data-v="quick9">Customize</button></div><div class="gq">${S.quick.filter(okFor).map(k=>`<button data-a="${k==='snapfab'?'snapfab':'nav'}" data-v="${k}"><i>${qk9(k)[1]}</i><span>${esc(qk9(k)[0])}</span></button>`).join('')}</div>`;
+ let b=v.b.replace(/<div class="sec">Quick<\/div><div class="qk">[\s\S]*?<\/button><\/div>/,'').replace('<div class="hgrid"><div>',`<div class="hgrid hm9"><div>${S.alert?'':hero}`);
+ const i=b.indexOf('</div><div><div class="sec">Needs you</div>');const c=b.indexOf('<button class="tkc');const at=c>0&&c<i?c:i;
+ v.b=b.slice(0,at)+quick+b.slice(at);return v};
+const s9=V.shift;V.shift=function(){const v=s9();v.b=v.b.replace('<div class="lgrid">','<div class="lgrid">'+nrow('avail',tally(0,nowH()).a+' can come now')+nrow('sched',S.evts.filter(e=>e.d===0).length+' on the calendar today'));return v};
+const c9=V.call;V.call=function(){const v=c9();const add=nrow('history',histAll().filter(c=>c.at>=dd(-30)).length+' calls in 30 days')+nrow('talk','Hold to talk, no radio needed')+(isOff()?nrow('sendal','Message your members'):'');v.b=v.b.replace(/<\/div><\/div>$/,add+'</div></div>');return v}})();
+
+const typed=(id,set)=>app.addEventListener('input',e=>{if(e.target.id!==id)return;const p=e.target.selectionStart;set(e.target.value);keep(()=>{});const n=document.getElementById(id);n.focus();n.setSelectionRange(p,p)});
+typed('avq',v=>S.avQ=v);typed('preq',v=>S.preQ=v);
+app.addEventListener('input',e=>{if(e.target.id==='almsg'){S.al.msg=e.target.value;document.getElementById('alct').textContent=S.al.msg.length+' of 300'}});
+const tog=(l,x)=>l.includes(x)?l.filter(y=>y!==x):[...l,x];
+const ACT9={avd:v=>{S.avDay=+v;S.avHr=null},avh:v=>S.avHr=+v,avm:v=>{S.myAv[S.avDay]=v},avc:v=>S.toast=`Demo: this would call ${v}.`,
+ avask(){S.al={...S.al,who:'off',kind:'Callback',sent:null,warn:'',msg:`We have coverage gaps ${S.avDay===0?'today':'on '+dd(S.avDay).toLocaleDateString([],{weekday:'long'})}: no off-duty ${gapsOf(S.avDay).join('; no off-duty ')}. Can you help? Update your availability in OnDuty.`.slice(0,300)};S.nav.push('sendal')},
+ alg:v=>S.al.g=tog(S.al.g,v),alw:v=>S.al.who=v,alk:v=>S.al.kind=v,alc:v=>{S.al.msg=CANNED[v][1];S.al.warn=''},alnew:()=>S.al={...S.al,sent:null,msg:''},
+ alhear(){if(!S.al.msg.trim())S.al.warn='Type a message first.';else{S.al.warn='';ODA.play({title:'Alert preview',lines:[S.al.msg]})}},
+ alsend(){const a=S.al,m=a.msg.trim(),n=alTo().length;a.warn=!m?'Type a message first.':!n?'Pick at least one group with members in it.':PHIRX.test(m)?'Not sent: that looks like patient information.':'';if(!a.warn)a.sent={n,msg:m,kind:a.kind}},
+ hid:v=>{S.hisD=+v;S.hisK=null},hit:v=>{S.hisT=v;S.hisK=null},hik:v=>S.hisK=S.hisK===v?null:v,prs:v=>S.preS=v,prk:v=>S.preK=S.preK===v?null:v,bpk:v=>S.burnK=S.burnK===v?null:v,
+ bpnew(){const n=119+S.burns.length-4;S.burns.unshift({n:'Permit 26-'+n,a:'New permit (demo)',x:130+(n-119)*22%180,y:104,until:dd(1),h:'6 PM'});S.toast=S.wx?'Permit issued. It stays on hold until the Red Flag Warning ends.':'Permit issued.'},
+ scd:v=>S.schDay=+v,rsv(v){const[i,k]=v.split('|');const e=S.evts[i];e.me=e.me===k?null:k},tkch:v=>{S.ch=v;S.tx=null},tkpl(v){const t=S.talks[v];ODA.play({title:t.n+' · sample',radio:true,lines:[t.t]})},qks:v=>S.quick=tog(S.quick,v)};
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');const f=b&&ACT9[b.dataset.a];if(!f)return;S.toast=null;const n=S.nav.length;f(b.dataset.v);keep(()=>{});if(S.nav.length!==n)app.querySelector('.bd').scrollTop=0;else if(S.toast)app.querySelector('.bd').scrollTop=0;else if(e.target.closest('.pn')){const c=app.querySelector('.hi9');c&&c.scrollIntoView({block:'nearest'})}});
+app.addEventListener('submit',e=>{if(e.target.dataset.f!=='ev9')return;e.preventDefault();e.stopImmediatePropagation();const t=document.getElementById('evt').value.trim();if(!t)return document.getElementById('evt').focus();const[h,m]=(document.getElementById('evh').value||'19:00').split(':');const at=dd(S.schDay);at.setHours(+h,+m);S.evts.push({d:S.schDay,at,t,ty:'Event',loc:'Station North',y:0,m:0,n:0});S.toast='Added to the schedule.';keep(()=>{});app.querySelector('.bd').scrollTop=0},true);
+/* hold to talk: pointer or space bar */
+let TX=null;
+const txOn=()=>{if(TX)return;ODA.stop();const t0=Date.now();const p=document.getElementById('ptt');p.classList.add('tx');p.querySelector('span').textContent='TALKING';const f=()=>{const m=document.getElementById('pttm');if(m)m.textContent='Talking on '+S.ch+', '+((Date.now()-t0)/1000).toFixed(1)+' s'};f();TX={t0,iv:setInterval(f,100)};try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}};
+const txOff=()=>{if(!TX)return;clearInterval(TX.iv);const s=(Date.now()-TX.t0)/1000;TX=null;if(s<.4)S.tx='Hold the button down while you talk';else{S.tx='Ready on '+S.ch;S.talks.unshift({n:'You',ch:S.ch,t:'Voice message, '+s.toFixed(1)+' s (demo, not recorded)',mine:1})}if(cur()==='talk')keep(()=>{})};
+app.addEventListener('pointerdown',e=>{if(e.target.closest('#ptt')){e.preventDefault();txOn()}});['pointerup','pointercancel','blur'].forEach(n=>addEventListener(n,txOff));
+app.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&e.target.id==='ptt'){e.preventDefault();txOn()}});addEventListener('keyup',txOff);
+
 const tabOf=()=>{const r=S.nav[0];return TABS.some(t=>t[0]===r)?r:'home'};
 const _r0=render;render=function(){if(!TABS.some(t=>t[0]===S.nav[0]))S.nav.unshift('home');_r0();const P=PEND();const at=tabOf();
  const bd={shift:(P.handoff||0)+(P.tasks||0)+(P.narc||0),call:S.alert?'!':0,tools:(P.lib||0),me:(P.exposure||0)};
@@ -1302,6 +1455,7 @@ document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea
 document.addEventListener('copy',e=>{if(!e.target.closest||!e.target.closest('input,textarea')){e.preventDefault();try{e.clipboardData.setData('text/plain',`© ${Y} ${OWN}. Confidential. Copying is not permitted.`)}catch(_){}}});
 document.addEventListener('dragstart',e=>{if(e.target.tagName==='IMG')e.preventDefault()});
 }</script>
+<link rel="stylesheet" href="glow.css">
 <style id="livefit">
 /* Live site: one top bar (way back + feedback) and a screen that always fits, so the tabs stay in view. */
 :root{padding-top:0!important;padding-bottom:0!important;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--odbar:calc(46px + var(--sat));--tabpad:max(18px,var(--sab))}
