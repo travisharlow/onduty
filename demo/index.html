@@ -23,6 +23,7 @@
 .fd-fab{bottom:auto!important;top:calc(8px + env(safe-area-inset-top,0px));left:auto;right:64px;min-height:36px;padding:0 12px;font-size:12px;opacity:.92}
 @media(min-width:768px){body .wrap{grid-template-columns:minmax(0,1fr)!important;padding:0!important;max-width:none!important}.phone{max-width:none!important;width:100%!important;height:100dvh!important;border-radius:0!important;padding:0!important;background:none!important;box-shadow:none!important;position:static!important}.screen{border-radius:0!important}body{background:var(--app)}}
 </style></head><body>
+<script src="fit-audio.js"></script>
 <title>OnDuty – Cell Version v8.0</title>
 <meta name="claude:search" content="Clickable phone-app prototype for a fire and EMS department: members answer calls, choose whether to share location for that call, clock in, run truck checks, log exposures and see plans and add-ons. Navy, red and gold mobile screens beside release notes. A fire department app mock-up.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1018,12 +1019,13 @@ Object.assign(V,{alertset(){const a=S.aset;const tg=(k,t,sub)=>`<label class="ca
  <div class="card" style="margin-top:10px"><b>How this works in the real app</b><div class="mut">iPhone: Apple Critical Alerts (OnDuty applies for the public-safety entitlement) play through silent and Focus. Android: a dedicated "Fire calls" alarm channel allowed to override Do Not Disturb. The department can lock these on for on-call members. In this web demo the alarm plays only while the page is open.</div></div>`}}});
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
  if(a==='xsim'||a==='xatest'){tone();if(a==='xatest'){showAlert();return}ACD=3;keep(()=>{});const iv=setInterval(()=>{ACD--;if(ACD<=0){clearInterval(iv);ACD=null;keep(()=>{});showAlert()}else keep(()=>{})},1000)}
- if(a==='xdclose'){S.alert=null;S.myResp=null;S.sharing=false;S.shareMsg=null;S.cmdAsk=false;if(S.listen&&typeof stopRadio==='function')try{stopRadio()}catch(e){};S.listen=null;keep(()=>{})}
+ if(a==='xdclose'){S.alert=null;S.myResp=null;S.sharing=false;S.shareMsg=null;S.cmdAsk=false;ODA.stop();S.listen=null;S.replay=false;keep(()=>{})}
  if(a==='xatone'){S.aset.tone=b.dataset.v;keep(()=>{})}});
 app.addEventListener('change',e=>{const b=e.target.closest('[data-a="xaset"]');if(!b)return;S.aset[b.dataset.k]=b.checked;keep(()=>{})});
 
 const canHear=()=>S.audioRule==='all'||!!S.myResp;
 (()=>{const f1=fresh;fresh=function(){const s=f1();s.audioRule='ack';s.listen=null;s.replay=false;return s};S.audioRule='ack';S.replay=false})();
+const radioOn=v=>{const p=v==='on'?S.r8.pri:v;ODA.radio(p==='disp'?'dispatch':'tac',p==='disp'?'Fire Dispatch':'TAC '+S.r8.tac,()=>{S.listen=null;keep(()=>{})});S.listen=v};
 function callInfo(){const A=S.alert;if(!A)return'';const t=k=>fmtT(new Date(+A.at+k*60000));
  return`<div class="sec">CAD notes · ${esc(A.cad)}</div><div class="card">${CADN.map(([k,x])=>`<div class="cadn"><b>${t(k)}</b><span>${esc(x)}</span></div>`).join('')}<div class="mut" style="font-size:12px;margin-top:6px">Live from dispatch (Phase 2 CAD feed). Shown only to members on this call and cleared at call close; never stored.</div></div>
  <div class="sec">Initial dispatch</div><div class="card"><button class="btn full" data-a="xreplay">${S.replay?'■ Stop replay':'▶ Replay initial dispatch'}</button>${S.replay?'<div class="live"><span class="eq"><i></i><i></i><i></i><i></i></span><b>Initial dispatch · '+fmtT(A.at)+'</b></div>':''}<div class="mut" style="font-size:12px;margin-top:6px">Everyone can hear the initial dispatch and read the CAD notes.</div></div>
@@ -1032,14 +1034,16 @@ function callInfo(){const A=S.alert;if(!A)return'';const t=k=>fmtT(new Date(+A.a
  <label class="f" for="tacsel">TAC channel</label><select id="tacsel">${Array.from({length:20},(_,i)=>`<option value="${i+1}" ${S.r8.tac===i+1?'selected':''}>TAC ${i+1}</option>`).join('')}</select>
  <button class="scanb ${S.r8.scan?'on':''}" data-a="xscan">${S.r8.scan?'✓ Scanning':'Scan'} Fire Dispatch + TAC ${S.r8.tac}<small>Priority: ${S.r8.pri==='disp'?'Fire Dispatch':'TAC '+S.r8.tac}</small></button>
  ${S.listen?`<div class="live"><span class="eq"><i></i><i></i><i></i><i></i></span><b id="nowch">${nowCh()}</b><button data-a="xlisten" data-v="off">Stop</button></div>`:`<button class="btn red full" style="margin-top:8px" data-a="xlisten" data-v="on">Listen</button>`}
- <div class="mut" style="font-size:12px;margin-top:6px">Listen only: talk on your portable or mobile radio. Scan plays both channels and jumps to your primary whenever it's active. Streams from the department's own receiver. Demo has no sound.</div></div>`}
+ <div class="mut" style="font-size:12px;margin-top:6px">Listen only: talk on your portable or mobile radio. Scan plays both channels and jumps to your primary whenever it's active. Streams from the department's own receiver. The demo plays made-up sample traffic.</div></div>`}
  <div class="sec">Call chat</div>${!canHear()?`<div class="card lock"><b>🔒 Call chat opens when you answer the call.</b><div class="mut">Same rule as live radio.</div></div>`:`<div class="card"><div class="chatbox" id="chatbox">${S.chat.map(m=>`<div class="msg ${m.me?'me':''}"><small>${esc(m.n)} · ${fmtT(m.at)}</small><span>${esc(m.m)}</span></div>`).join('')}</div>
  ${S.chatWarn?`<div class="chatwarn">${esc(S.chatWarn)}</div>`:''}<form data-f="xchat" class="chatf"><input id="chatin" placeholder="Message everyone on this call" autocomplete="off" aria-label="Chat message"><button class="btn red" type="submit">Send</button></form>
  <div class="mut" style="font-size:12px;margin-top:6px">Everyone on this call can read it. Not for fireground orders: use the radio. No patient information; it's kept with the incident.</div></div><div style="height:84px"></div>`}`}
 Object.assign(V,{callinfo(){return{t:'Call info',b:S.alert?`<div class="card"><b>${esc(S.alert.type)}</b><div class="mut">${esc(S.alert.addr)} · ${esc(S.alert.units)}</div></div>`+callInfo():'<p class="mut">No active call.</p>'}}});
 (()=>{const r0=V.respmap;V.respmap=function(){const v=r0();v.b=v.b.replace('<div class="sec">Responders by ETA</div>',callInfo()+'<div class="sec">Responders by ETA</div>');return v}})();
-app.addEventListener('click',e=>{const b=e.target.closest('[data-a="xreplay"],[data-a="xaud"]');if(!b)return;if(b.dataset.a==='xreplay'){S.replay=!S.replay}else{S.audioRule=b.dataset.v;if(S.audioRule==='ack'&&!S.myResp)S.listen=null}keep(()=>{})});
-app.addEventListener('click',e=>{const b=e.target.closest('[data-a="xlisten"]');if(!b)return;S.listen=b.dataset.v==='off'?null:b.dataset.v;keep(()=>{})});
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a="xreplay"],[data-a="xaud"]');if(!b)return;if(b.dataset.a==='xreplay'){if(S.replay){ODA.stop();S.replay=false}else{const A=S.alert;ODA.play({title:'🔊 Initial dispatch · sample',tone:true,radio:true,lines:[A.type+'. '+A.addr+'.','Units responding. '+A.units+'.','Caller reports smoke from the eaves on the garage side. Occupants are out.'],onStop:()=>{S.replay=false;keep(()=>{})}});S.replay=true}}else{S.audioRule=b.dataset.v;if(S.audioRule==='ack'&&!S.myResp&&S.listen){ODA.stop();S.listen=null}}keep(()=>{})});
+app.addEventListener('click',e=>{if(e.target.closest('[data-a="xpri"]')&&S.listen)radioOn('on')});
+app.addEventListener('change',e=>{if(e.target.id==='tacsel'&&S.listen&&S.r8.pri==='tac')radioOn('on')});
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a="xlisten"]');if(!b)return;if(b.dataset.v==='off'){ODA.stop();S.listen=null}else radioOn(b.dataset.v);keep(()=>{})});
 
 /* demo motion: responders move toward their destination on the Response Map */
 setInterval(()=>{if(!S.alert)return;let moved=false;const step=(x)=>{const p=x.to==='S'&&x.st==='scene'?S.scenePt:x.st==='scene'?S.scenePt:S.stnPt[x.to||'N'];const dx=p[0]-x.x,dy=p[1]-x.y,d=Math.hypot(dx,dy);if(d<2.5){x.st=x.st==='stn'?'atstn':'onscene';x.eta=0;return}x.x+=dx/d*1.6;x.y+=dy/d*1.6;x.eta=Math.max(1,Math.round(d/5));moved=true};
@@ -1085,7 +1089,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.t
  if(a==='nmanon'){S.nm.anon=b.checked;return}
  if(a==='hoack'){S.hoAck=new Date();return keep(()=>{})}
  if(a==='geo'){S.atStn=v==='1';return render()}
- if(a==='song'){if(SONG.paused)SONG.play().catch(()=>{});else SONG.pause();return}
+ if(a==='song'){if(SONG.paused){ODA.stop();SONG.play().catch(()=>{const t=document.getElementById('songT');if(t)t.textContent='The song is not loaded in this demo yet.'})}else SONG.pause();return}
  if(a==='feel'){S.feel=v;return render()}
  if(a==='punch'){if(!S.atStn&&!S.onDuty)return;if(S.onDuty){const e=S.time[S.time.length-1];e.b=new Date();S.onDuty=false;S.clockIn=null;S.bye=e;S.nav=['home','bye'];return render()}else{S.clockIn=new Date();S.onDuty=true;S.fam=null;S.time.push({a:S.clockIn,b:null,stn:S.stn,type:S.ttype})}S.nav=['home'];return render()}
  if(a==='bread'){S.bulletin.find(x=>x.id==v).read=true;return render()}
@@ -1194,6 +1198,8 @@ const _r0=render;render=function(){if(!TABS.some(t=>t[0]===S.nav[0]))S.nav.unshi
  const q=app.querySelector('#toolq');if(q){q.value=S.toolq||'';const f=()=>{const v=q.value.trim().toLowerCase();S.toolq=q.value;app.querySelector('#tgr').hidden=!!v;const al=app.querySelector('#tall');al.hidden=!v;al.querySelectorAll('.nrw').forEach(r=>r.hidden=!r.dataset.l.includes(v))};q.oninput=f;f()}};
 app.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){S.nav=[t.dataset.tab];S.toast=null;render();app.querySelector('.bd')?.scrollTo(0,0);return}
  const r=e.target.closest('[data-a="xrole"]');if(r){S.role=r.dataset.v;render()}});
+const _r9=render;render=function(){_r9();ODFit.run(app.querySelector('.bd'),S.nav[S.nav.length-1])};
+ODFit.mark();
 S.nav=['home'];
 
 document.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>{document.body.classList.toggle('ipad',b.dataset.dev==='ipad');document.querySelectorAll('[data-dev]').forEach(x=>x.classList.toggle('on',x===b));render()});
