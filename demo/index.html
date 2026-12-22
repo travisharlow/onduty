@@ -378,7 +378,7 @@ function fresh(){
  roster:[['FF/EMT L. Carver','FF II, EMT',dd(-9)],['FF/EMT B. Haas','FF I, EMT',dd(-21)],['FF/Paramedic N. Ruiz','FF II, Paramedic',dd(-4)],['FF/EMT C. Whitley','FF II, EMT, D/O Pumper',dd(-14)],['EMT G. Osei','EMT',dd(-30)],['FF/EMT P. Lindgren','FF I, EMT',dd(-2)],['FF/EMT M. Tran','FF II, EMT',dd(-11)],['FF/Paramedic J. Becker','FF II, Paramedic, D/O Aerial',dd(-6)],['FF/EMT A. Moreno','FF I, EMT',dd(-40)]].map(([n,q,last])=>({n,q,last})),
  reqs:[{id:1,type:'PTO coverage',by:'Eng. K. Pruitt',date:dd(8),shift:'A Shift, 0700 to 0700',stn:'South',seat:'Driver, Engine 230',note:'Family wedding',yes:['FF/EMT C. Whitley','FF/Paramedic J. Becker'],no:['EMT G. Osei'],award:null,mine:null},{id:2,type:'Callback, open shift',by:'Capt. A. Lund',date:dd(2),shift:'1800 to 0600',stn:'North',seat:'FF, Rescue 212 (cross-staff)',note:'Storm staffing',yes:['FF/EMT P. Lindgren'],no:[],award:null,mine:null}],
  minStaff:8,
- wos:[{id:'WO-0007',unit:'211',what:'Cot loading system will not lock in the patient compartment',pri:'High',status:'Waiting on Parts',oos:true,by:'Capt. A. Lund',at:'Dec 2'},{id:'WO-0008',unit:'230',what:'Driver side scene light out',pri:'Low',status:'Open',oos:false,by:'Korpela 202',at:'Dec 3'}],
+ wos:[{id:'WO-0007',unit:'211',what:'Cot loading system will not lock in the patient compartment',pri:'High',status:'Waiting on Parts',oos:true,by:'Capt. A. Lund',at:'Dec 2'},{id:'WO-0008',unit:'230',what:'Driver side scene light out',pri:'Low',status:'Open',oos:false,by:'Deputy Chief 202',at:'Dec 3'}],
  tasks:[['TRN-01','Post January training calendar',d(11,4)],['EQP-01','Schedule annual hose testing',d(11,4)],['EMS-01','Restock jump bags after monthly audit',d(11,4)],['SCBA-01','Book SCBA flow testing for North packs',d(11,9)],['PRE-01','Update pre-plan for the sample school campus',d(11,11)],['APP-01','Get quotes for new extrication tools',d(11,11)],['ADM-01','Update the department phone tree',d(11,11)],['HYD-01','Flag hydrants that need flushing in spring',d(11,18)],['PUB-01','Plan the station open house',d(11,18)],['FLT-01','Review fleet maintenance schedule',d(11,31)]].map(([id,t,due])=>({id,t,due,done:false})),
  lib:LIB.map(x=>({...x,read:null})),
  bulletin:[{id:1,from:'Chief 201',t:'Daily truck checks are due by 0800. Any Fail goes in the app with a photo, no exceptions.',at:dd(0),read:false},{id:2,from:'Capt. A. Lund',t:'SCBA annual flow testing for North packs starts Monday. Plan to be out of service one pack at a time.',at:dd(-1),read:true}],
@@ -393,7 +393,7 @@ function fresh(){
  calls:[[-1,16,12,'MVC','Hwy 9 and Mill St','250, 210','Two vehicles, no entrapment. Fluids absorbed. Westbound lane reopened 17:45. Watch the shoulder drop-off at that corner.',2,'Capt. A. Lund'],[-1,19,40,'Fire','Farm lane ditch, mile 4','220','Grass fire, about 1/4 acre, out. Check it for rekindle with today\'s wind.',1,'Lt. M. Dorsey'],[-1,22,5,'Alarm','Sample school campus','250','Burnt food in the kitchen. Panel still shows trouble on zone 4; custodian notified.',0,'Capt. A. Lund'],[0,3,18,'Medical','North district','210','Used oxygen and BVM; restocked from North supply.',0,'Medic S. Hale']].map(([dy,h,m,type,loc,units,t,ph,by])=>{const at=dd(dy);at.setHours(h,m);return{at,type,loc,units,t,ph,by}}),
  snaps:[{at:(()=>{const x=dd(-1);x.setHours(18,5);return x})(),by:'Eng. K. Pruitt',t:'Bay door 2 at North stops half open. Use door 1 until fixed.',to:'Handoff',ph:1}],
  hoAck:null,hoAcks:['Capt. A. Lund','Lt. M. Dorsey'],sn:{photo:false,to:'Handoff',ok:false},cl:{ty:'Fire',ph:0},nm:{anon:true},nmDone:false,rcPh:false,
- receipts:[{at:dd(-3),v:'Casey\'s (sample)',amt:58.40,acct:'Apparatus fuel',st:'Awaiting treasurer'},{at:dd(-8),v:'Menards, Omaha',amt:112.17,acct:'Station supplies',st:'Treasurer signed off'}],
+ receipts:[{at:dd(-3),v:'Fuel stop (sample)',amt:58.40,acct:'Apparatus fuel',st:'Awaiting treasurer'},{at:dd(-8),v:'Hardware store (sample)',amt:112.17,acct:'Station supplies',st:'Treasurer signed off'}],
  kudos:[{at:dd(-1),from:'Capt. A. Lund',to:'FF/EMT R. Brandt',t:'Calm, clean work at the Hwy 9 wreck. Textbook scene control.'}],
  events:[['FF/EMT L. Carver','Birthday',0],['FF/Paramedic N. Ruiz','5 years with the department',2],['Eng. K. Pruitt','Birthday',6]],
  wx:{lvl:'Red Flag Warning',t:'Today 11:00 to 20:00. Gusts to 40 mph, humidity near 15%. Open burning permits are suspended.'},
@@ -710,7 +710,7 @@ dash(){const ins=S.units.filter(u=>u.status==='In Service').length,oo=oosUnits()
 /* ===== v6.4 feature expansion (Dec 13, 2026) ===== */
 const X64=()=>{const now=new Date();const ago=m=>new Date(now-m*60000);
  return{
- alert:{cad:'26-004812',type:'Structure fire, smoke showing',cat:'Fire',addr:'20410 Sample Rd',at:ago(3),units:'250, 230, 210, 201'},
+ alert:{cad:'26-004812',type:'Structure fire, smoke showing',cat:'Fire',addr:'1210 Cedar St',at:ago(3),units:'250, 230, 210, 201'},
  myResp:null,
  resp:[
   {n:'FF/EMT C. Whitley',q:'EMT',dr:1,st:'stn',eta:4,x:84,y:62,to:'N'},
@@ -1355,6 +1355,33 @@ const _r9=render;render=function(){_r9();ODFit.run(app.querySelector('.bd'),S.na
 ODFit.mark();
 S.nav=['home'];
 
+/* ===== v9.1 (Dec 22, 2026): volunteer points and an honest status page ===== */
+{
+/* Nebraska Volunteer Emergency Responders Incentive Act: 50 points a year. Rules: revenue.nebraska.gov, general information page. */
+const VOL=[{n:'FF/EMT L. Carver',resp:14,course:[16,8],drill:11,meet:9,pos:0,oth:3},{n:'FF/EMT P. Lindgren',resp:10,course:[12],drill:8,meet:6,pos:0,oth:2},{n:'EMT G. Osei',resp:19,course:[44],drill:6,meet:5,pos:0,oth:0},{n:'FF T. Quade',resp:22,course:[],drill:9,meet:8,pos:1,oth:2},{n:'FF/EMT B. Haas',resp:8,course:[16],drill:14,meet:10,pos:0,oth:4}];
+const course=h=>h>40?15:h>=20?Math.min(10,5+Math.floor(h-20)):Math.min(5,Math.floor(h/2));
+const parts=v=>[['Calls: '+v.resp+'% answered',v.resp>=10?25:0,25],['Training',Math.min(25,v.course.reduce((a,h)=>a+course(h),0)),25],['Drills',Math.min(20,v.drill),20],['Meetings',Math.min(10,v.meet),10],['Held a position',v.pos?10:0,10],['Other activities',Math.min(10,v.oth),10]];
+const total=v=>parts(v).reduce((a,p)=>a+p[1],0);
+MORE.push(['pts','Volunteer Points',ic.star,'R1'],['truth','What works today',ic.shield,'R1']);
+NM.pts=['Volunteer Points',ic.star];NM.truth=['What works today',ic.shield];
+GROUPS[0][1].push('pts');GROUPS.find(g=>g[0]==='Plans')[1].push('truth');
+V.pts=()=>{const mine=S.role==='Member',L=mine?VOL.slice(0,1):VOL,ok=VOL.filter(v=>total(v)>=50).length;
+ return{t:'Volunteer Points',b:`<div class="card ptsh"><b>${mine?total(L[0])+' of 50 points':ok+' of '+VOL.length+' at 50 points'}</b><div>${mine?'You have enough points this year.':'50 points in a year counts toward the $250 Nebraska tax credit.'}</div></div>
+ ${L.map((v,i)=>{const t=total(v),open=mine||S.ptK===i;return`<button class="card ptc" data-a="ptk" data-v="${i}" aria-expanded="${open}"><span class="row"><b>${esc(v.n)}</b><span class="st ${t>=50?'s-ok':'s-bad'}">${t>=50?t+' points':(50-t)+' short'}</span></span><span class="ptb"><i style="width:${Math.min(100,t*2)}%" class="${t>=50?'':'lo'}"></i></span>${open?`<span class="ptl">${parts(v).map(p=>`<span><span>${p[0]}</span><b>${p[1]}<small> of ${p[2]}</small></b></span>`).join('')}</span>`:''}</button>`}).join('')}
+ <div class="sec">Dates that matter</div><div class="card mlist"><div class="mm"><span><b>July 15</b><span class="mut">Tell each member their points for January through June</span></span></div><div class="mm"><span><b>February 1</b><span class="mut">Give each member their yearly certification</span></span></div><div class="mm"><span><b>February 15</b><span class="mut">File the annual certification with the state</span></span></div></div>
+ <p class="mut">Sample members. In the finished app, calls, drills and training you already log would count here. Points follow the Nebraska Department of Revenue rules, checked December 2026. The department's certification administrator still certifies. Social Security digits are never stored in OnDuty.</p>`}};
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a="ptk"]');if(!b||S.role==='Member')return;const i=+b.dataset.v;S.ptK=S.ptK===i?null:i;keep(()=>{})});
+const tb=(cls,h,sub,items)=>`<div class="card tru ${cls}"><h3>${h}</h3><div class="mut">${sub}</div>${items.map(([a,b])=>`<div class="mm"><span><b>${a}</b><span class="mut">${b}</span></span></div>`).join('')}</div>`;
+V.truth=()=>({t:'What works today',b:`${tb('t1','Working now','Real apps you can use today.',[['Chiefs & EM edition','Department directory, hospitals, contacts and live weather alerts, with sign-in by emailed code'],['Meeting recorder','Turns a meeting into draft minutes on your phone'],['Crew time clock','Punches, PTO and shift coverage. Installed at the first department; payroll reports are not live yet']])}
+ ${tb('t2','Shown in this demo','The screens work. The data is made up and nothing is sent.',[['Call alert, responding and ETAs','Simulated call and members'],['Command On Scene','Size-up, ICS board, PAR, MAYDAY, water, MCI and after-action report'],['Daily work','Availability, truck checks, drug box log, volunteer points, exposure wallet']])}
+ ${tb('t3','Still to build and prove','Needed before a department relies on it.',[['Live dispatch alerts','With a second path if the first one fails'],['iPhone and Android apps','Including loud call alarms and work without signal'],['Direct NERIS reporting','Today the demo makes a worksheet only'],['Radio and air pack location, video and drone','Later phase, needs partner hardware']])}
+ <div class="card"><b>Your pagers and current alerting stay on.</b><p style="margin:6px 0 0">OnDuty has to prove itself beside them first. It supports command and never replaces the radio, dispatch or your SOGs.</p></div>`});
+const me0=V.me;V.me=function(){const v=me0();v.b=v.b.replace('<div class="sec">Try it as</div>',`<div class="lgrid">${nrow('pts','50 a year for the state credit')}${nrow('truth','Working, demo and planned')}</div><div class="sec">Try it as</div>`);return v};
+/* hooks for the chief's tour (tour.js) */
+window.ODT={page:'index',go(k,o={}){S.role=o.role||'Command';S.toast=null;if(o.call){S.alert=Object.assign({},S.pendAlert,{at:new Date()});S.resp=JSON.parse(S.resp0);S.myResp=null;S.sharing=null;S.shareMsg=null;S.seenCall=true}else if(o.call===false)S.alert=null;
+ if(k==='pts')S.ptK=1;S.nav=['home','shift','call','tools','me'].includes(k)?[k]:['home',k];render();app.querySelector('.bd')?.scrollTo(0,0)}};
+}
+
 document.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>{document.body.classList.toggle('ipad',b.dataset.dev==='ipad');document.querySelectorAll('[data-dev]').forEach(x=>x.classList.toggle('on',x===b));render()});
 render();
 }
@@ -1372,20 +1399,21 @@ function close(){ov.hidden=true}
 ov.addEventListener('click',e=>{if(e.target===ov)close()});
 let txt='';
 function draw(view){const scr=screenName();
- if(view==='welcome'){ov.innerHTML=`<div class="fd-card" role="dialog" aria-label="Welcome"><img class="fd-patch" src="${document.querySelector('img[alt*=patch]')?document.querySelector('img[alt*=patch]').src:''}" alt=""><h2>OnDuty + Command On Scene</h2><p><b>Field demo for review.</b> Please use it like you would on a shift: clock in, answer the call at the top, check the map, log a call, try the drug box, open More tools.</p><p class="m">Demo department and made-up people only. Buttons that would call, text or send are simulated. Please don't share the link or screenshots outside the review group.</p><p class="m">Tap <b>Demo · Feedback</b> (top right) any time to send Chief Harlow a note about the screen you're on.</p><div class="fd-row"><button class="fd-b p" data-x="close">Start</button></div></div>`}
- else{ov.innerHTML=`<div class="fd-card" role="dialog" aria-label="Feedback"><h2>Feedback</h2><p class="m">Screen: <b>${scr.replace(/[<>&]/g,'')}</b></p><textarea id="fdt" placeholder="What's confusing, missing, or should change? What would you use every shift?">${txt.replace(/[<>&]/g,'')}</textarea><div class="fd-row"><button class="fd-b p" data-x="copy">Copy note</button><button class="fd-b" data-x="close">Close</button></div><div id="fdok"></div>
+ if(view==='welcome'){ov.innerHTML=`<div class="fd-card" role="dialog" aria-label="Welcome"><img class="fd-patch" src="${document.querySelector('img[alt*=patch]')?document.querySelector('img[alt*=patch]').src:''}" alt=""><h2>OnDuty + Command On Scene</h2><p><b>See it in about 5 minutes.</b> The chief's tour runs one house fire from the alert to the report, then shows the daily work. Or look around on your own.</p><p class="m">Demo department and made-up people only. Buttons that would call, text or send are simulated. Please don't share the link or screenshots outside the review group.</p><p class="m">Tap <b>Demo · Feedback</b> (top right) any time to send Chief Harlow a note about the screen you're on.</p><div class="fd-row"><button class="fd-b p" data-x="tour">Take the chief's tour</button><button class="fd-b" data-x="close">Look around</button></div></div>`}
+ else{ov.innerHTML=`<div class="fd-card" role="dialog" aria-label="Feedback"><h2>Feedback</h2><p class="m">Screen: <b>${scr.replace(/[<>&]/g,'')}</b></p><textarea id="fdt" placeholder="What's confusing, missing, or should change? What would you use every shift?">${txt.replace(/[<>&]/g,'')}</textarea><div class="fd-row"><button class="fd-b p" data-x="copy">Copy note</button><button class="fd-b" data-x="close">Close</button></div><div id="fdok"></div><div class="fd-row"><button class="fd-b n" data-x="tour">Take the chief's tour</button></div>
  <p class="m" style="margin-top:16px">Try it as:</p><div class="fd-chips"><button data-x="role" data-v="Member">Firefighter / EMT</button><button data-x="role" data-v="Officer">Officer</button><button data-x="role" data-v="Command">Chief</button></div>
  <p class="m" style="margin-top:14px">After you copy it, paste it into a text or email to Chief Harlow.</p></div>`}
 }
 ov.addEventListener('input',e=>{if(e.target.id==='fdt')txt=e.target.value});
 ov.addEventListener('click',async e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;
+ if(x==='tour'){close();try{localStorage.setItem('fd_seen','1')}catch(_){}ODTour.start()}
  if(x==='close'){close();try{localStorage.setItem('fd_seen','1')}catch(_){}}
  if(x==='copy'){const note=`[${APP} demo] Screen: ${screenName()}\n${txt||'(no note)'}`;try{await navigator.clipboard.writeText(note);$f('fdok').innerHTML='<div class="fd-ok">Copied. Paste it into a text to Chief Harlow.</div>'}catch(_){$f('fdok').innerHTML='<div class="fd-ok">Select the note above and copy it.</div>'}}
  if(x==='role'){const r=document.querySelector('[data-r="'+b.dataset.v+'"]');if(r)r.click();close()}
 });
 fab.addEventListener('click',()=>open('fb'));
 let seen=false;try{seen=localStorage.getItem('fd_seen')==='1'}catch(_){}
-if(!seen)setTimeout(()=>open('welcome'),400);
+if(!seen&&!/^#(tour-|take)/.test(location.hash))setTimeout(()=>open('welcome'),400);
 }</script><style>.idle{background:linear-gradient(160deg,#0B2545,#13315c);color:#fff;border-radius:16px;padding:14px;margin:0 0 12px;border:1px solid #1f4466}
 .idt{font:700 17px Oswald,Inter,sans-serif;letter-spacing:.06em;display:flex;align-items:center;gap:8px}.idot{width:10px;height:10px;border-radius:50%;background:#3fb36b;box-shadow:0 0 0 4px rgba(63,179,107,.25);display:inline-block}
 .idarm{display:flex;justify-content:space-between;width:100%;margin:10px 0;padding:10px 12px;border-radius:10px;border:1px solid #D4AF37;background:rgba(212,175,55,.12);color:#f3d98a;font-weight:600;font-size:13.5px;text-align:left}
@@ -1456,6 +1484,7 @@ document.addEventListener('copy',e=>{if(!e.target.closest||!e.target.closest('in
 document.addEventListener('dragstart',e=>{if(e.target.tagName==='IMG')e.preventDefault()});
 }</script>
 <link rel="stylesheet" href="glow.css">
+<link rel="stylesheet" href="tour.css">
 <style id="livefit">
 /* Live site: one top bar (way back + feedback) and a screen that always fits, so the tabs stay in view. */
 :root{padding-top:0!important;padding-bottom:0!important;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--odbar:calc(46px + var(--sat));--tabpad:max(18px,var(--sab))}
@@ -1480,4 +1509,5 @@ const bar=document.createElement('div');bar.className='od-bar';bar.append(link('
 document.querySelectorAll('body>.fd-fab,body>.fd-back').forEach(x=>bar.append(x));document.body.append(bar);
 const gate=document.querySelector('.own-c');if(gate)gate.append(link('own-exit','‹ Back to app'));
 }</script>
+<script src="tour.js"></script>
 </body></html>
