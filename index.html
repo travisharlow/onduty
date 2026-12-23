@@ -56,6 +56,25 @@ body.standalone #qrBtn{display:grid}body.bar #qrBtn{top:calc(env(safe-area-inset
 #qrOv .row button{flex:1;min-height:52px;border-radius:14px;font:700 18px Oswald,sans-serif;letter-spacing:.03em;cursor:pointer}
 #qrShare{background:var(--red);color:#fff;border:0;border-bottom:3px solid var(--gold)}#qrClose{background:transparent;color:#fff;border:2px solid #fff6}
 </style>
+<style id="glow">
+/* OnDuty glow look, matched to demo/glow.css. Loaded last. */
+:root{color-scheme:dark;--gold:#ffc83d}
+html{background:#050f25}
+body{background:none;color:#fff}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(90% 42% at 82% -6%,rgba(61,155,255,.34) 0%,transparent 70%),radial-gradient(80% 38% at 6% -4%,rgba(255,51,72,.24) 0%,transparent 70%),linear-gradient(180deg,#0a1c40 0%,#050f25 46%,#030b1c 100%)}
+.card{background:linear-gradient(180deg,#153765 0%,#0c2147 100%);border-color:#34639f;box-shadow:inset 0 1px 0 rgba(170,210,255,.24),0 8px 20px rgba(0,0,0,.36)}
+.card h2{color:#fff;text-shadow:0 0 16px rgba(120,180,255,.4)}
+#app{background:#050f25}
+.icon{box-shadow:0 0 0 3px var(--gold),0 0 38px rgba(255,200,61,.4),0 0 80px rgba(61,155,255,.35)}
+h1{text-shadow:0 0 22px rgba(120,180,255,.6)}
+.big,#qrShare{color:#fff;background:linear-gradient(180deg,#e5354a,#bd1027);border:1px solid #ff8591;box-shadow:0 0 18px rgba(255,51,72,.42),inset 0 1px 0 rgba(255,255,255,.4)}
+.tabs{background:#081a39;border:1px solid #34639f}.tabs button{color:#bfd0ea}
+.tabs button.on{background:linear-gradient(180deg,#2b83e0,#1a59b3);color:#fff;box-shadow:0 0 16px rgba(61,155,255,.5)}
+ol li::before{background:radial-gradient(circle at 50% 28%,#f0475a,#c5122a 78%);box-shadow:0 0 12px rgba(255,51,72,.5)}
+#qr{box-shadow:0 0 26px rgba(61,155,255,.4)}
+#qrBtn{background:linear-gradient(180deg,#153765,#0a2146);box-shadow:0 0 14px rgba(255,200,61,.4)}
+#qrOv{background:linear-gradient(180deg,#0a1c40,#030b1c)}
+</style>
 </head>
 <body>
 <iframe id="app" title="OnDuty" allow="clipboard-write"></iframe>
