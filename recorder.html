@@ -94,7 +94,7 @@ input:focus,textarea:focus{border-color:#6db4ff;box-shadow:0 0 16px rgba(61,155,
 <main>
  <div class="steps"><span id="s1" class="on">1 · Record</span><span id="s2">2 · Clean up</span><span id="s3">3 · Send</span></div>
 
- <div class="note" id="noSR" hidden>This browser can't transcribe live. On iPhone, open this page in <b>Safari</b>. On Android, use <b>Chrome</b>. You can still type, or tap the mic on your keyboard, in the boxes below.</div>
+ <div class="note" id="noSR" hidden>This browser can't transcribe live. On iPhone, open this page in <b>Safari</b>. On Android, use <b>Chrome</b>. You can still type, or tap the mic on your keyboard. <button type="button" class="btn navy" id="typeBtn" style="display:block;width:100%;margin-top:10px">Type the minutes</button></div>
 
  <!-- 1 RECORD -->
  <section class="card" id="recCard">
@@ -139,7 +139,7 @@ input:focus,textarea:focus{border-color:#6db4ff;box-shadow:0 0 16px rgba(61,155,
  <section class="card">
   <h2>My saved minutes</h2>
   <div id="list"></div>
-  <p class="mut" style="margin:8px 0 0">Saved only on this phone. Nobody else can see them, including the app owner.</p>
+  <p class="mut" style="margin:8px 0 0">Saved only on this device. Nobody else can see them, including the app owner.</p>
  </section>
 
  <p class="mut" style="text-align:center">Speech is turned into text by your phone's built-in speech service (Apple on iPhone, Google on Android). Keep the screen on and the page open while recording.<br>© 2026 Travis Harlow. All rights reserved.</p>
@@ -198,24 +198,29 @@ function stopAll(){if(on){base=elapsed();M.secs=base}on=false;paused=false;clear
 
 $('rBtn').onclick=()=>{if(!on)startRec();else pauseRec()};
 $('pauseBtn').onclick=pauseRec;
-$('stopBtn').onclick=()=>{stopAll();if(!M.sorted||!M.disc)breakDown();fillEd();setStep(2)};
+$('stopBtn').onclick=()=>{stopAll();if(!M.sorted||(!M.disc&&!M.dec&&!M.act))breakDown();else if(M.segs.length>(M.nSorted??M.segs.length))addNew();fillEd();setStep(2)};
+$('typeBtn').onclick=()=>{fillEd();setStep(2);$('tTitle').focus()};
 
 /* ---------- break it down (rules only, no AI) ---------- */
 const ACT=/\b(action item|i'll|i will|we'll|we will|he'll|she'll|they'll|will (get|send|call|check|reach|follow|set|schedule|look|put|bring|draft|update|contact|email|order|have)|going to|needs? to|have to|follow[- ]?up|assign(ed)?|responsible for|take care of|reach out|get back to|due|deadline|by (monday|tuesday|wednesday|thursday|friday|saturday|sunday|next week|next month|the end of|end of)|next meeting)\b/i;
 const DEC=/\b(motion|move that|moved to|so moved|second(ed)?|all (those )?in favor|opposed|approved?|passed|carries|carried|agreed|decided|decision|vote[ds]?|unanimous|tabled|adopted)\b/i;
 const TOPIC=/\b(next (item|topic|thing|up)|moving on|move on to|old business|new business|agenda item|item number|first item|last item|other business|roundtable|round table|open floor)\b/i;
 const tidy=s=>{s=s.replace(/\s+/g,' ').trim();if(!s)return s;s=s[0].toUpperCase()+s.slice(1);if(!/[.?!]$/.test(s))s+='.';return s};
+/* Record more: sort only the new words and add them under what is already there, so edits stay. */
+function addNew(){const all=M.segs,keep={disc:M.disc,dec:M.dec,act:M.act};M.segs=all.slice(M.nSorted);breakDown();M.segs=all;
+ const j=(a,b,s)=>[a.trim(),b].filter(Boolean).join(s);M.disc=j(keep.disc,M.disc,'\n\n');M.dec=j(keep.dec,M.dec,'\n');M.act=j(keep.act,M.act,'\n');M.nSorted=all.length;saveCur()}
 function breakDown(){const segs=M.segs.length?M.segs:($('tRaw').value||'').split(/\n+/).map(x=>({x:x.replace(/^\[\d+:\d+(:\d+)?\]\s*/,''),gap:0}));
  const paras=[],dec=[],act=[];let cur=[];
  segs.forEach((s,i)=>{const t=tidy(s.x);if(!t)return;
   if(cur.length&&(s.gap>8||TOPIC.test(t)||cur.join(' ').length>700)){paras.push(cur.join(' '));cur=[]}
   cur.push(t);if(DEC.test(t))dec.push(t);else if(ACT.test(t))act.push(t)});
  if(cur.length)paras.push(cur.join(' '));
- M.disc=paras.join('\n\n');M.dec=dec.join('\n');M.act=act.join('\n');M.sorted=true;saveCur()}
+ M.disc=paras.join('\n\n');M.dec=dec.join('\n');M.act=act.join('\n');M.sorted=true;M.nSorted=M.segs.length;saveCur()}
 function rawText(){return M.segs.map(s=>`[${fmt(s.t)}] ${s.x}`).join('\n')}
 function fillEd(){$('tTitle').value=M.title;$('tDate').value=M.date;$('tWho').value=M.who;$('tLen').value=M.secs?fmt(M.secs):'';$('tDisc').value=M.disc;$('tDec').value=M.dec;$('tAct').value=M.act;$('tRaw').value=rawText()}
 function readEd(){M.title=$('tTitle').value.trim();M.date=$('tDate').value;M.who=$('tWho').value.trim();M.disc=$('tDisc').value;M.dec=$('tDec').value;M.act=$('tAct').value;saveCur()}
 $('reSort').onclick=()=>{if(!M.segs.length||$('tRaw').value!==rawText()){M.segs=$('tRaw').value.split(/\n+/).filter(Boolean).map(l=>{const m=l.match(/^\[(\d+):(\d+)(?::(\d+))?\]\s*(.*)$/);return m?{t:m[3]?(+m[1]*3600+ +m[2]*60+ +m[3]):(+m[1]*60+ +m[2]),x:m[4],gap:0}:{t:0,x:l,gap:0}})}breakDown();fillEd();$('sMsg').textContent=''};
+$('edCard').addEventListener('input',e=>{if(e.target.id!=='tRaw')readEd()});
 $('backRec').onclick=()=>{readEd();setStep(1)};
 $('edCard').addEventListener('submit',e=>{e.preventDefault();readEd();saveMeeting();$('tTo').value=M.to||store.get('to','');setStep(3)});
 
