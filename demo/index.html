@@ -4,29 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0B2545">
-<title>OnDuty and Command: coming soon</title>
+<meta name="description" content="Ask to try the OnDuty demos. Access is by approval only.">
+<meta name="theme-color" content="#0a1c40">
+<title>OnDuty demos</title>
 <link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png">
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;text-align:center;color:#fff;font:17px/1.5 Inter,system-ui,sans-serif;padding:calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 24px);background:radial-gradient(90% 42% at 82% -6%,rgba(61,155,255,.34) 0%,transparent 70%),radial-gradient(80% 38% at 6% -4%,rgba(255,51,72,.24) 0%,transparent 70%),linear-gradient(180deg,#0a1c40 0%,#050f25 46%,#030b1c 100%) #050f25}
-main{max-width:440px}
-img{width:132px;height:132px;border-radius:30px;box-shadow:0 0 0 3px #D4AF37,0 0 38px rgba(255,200,61,.4)}
-h1{font:700 34px/1.1 Oswald,Impact,sans-serif;letter-spacing:.02em;margin:26px 0 10px}
-p{margin:0 0 24px;color:#cdd8e8}
-a{display:block;padding:16px;border-radius:16px;background:#B22234;border-bottom:4px solid #D4AF37;color:#fff;font:700 20px Oswald,Impact,sans-serif;letter-spacing:.03em;text-decoration:none}
-a:focus-visible{outline:3px solid #D4AF37;outline-offset:3px}
-small{display:block;margin-top:22px;color:#9fb0c8;font-size:13px}
+html,body{margin:0;height:100%;background:#0a1c40}
+body{box-sizing:border-box;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+iframe{display:block;width:100%;height:100%;border:0}
 </style>
 </head>
 <body>
-<main>
-<img src="/icon-512.png" alt="On Duty Command patch">
-<h1>New demo coming soon</h1>
-<p>We're rebuilding the OnDuty and Command demo. The new one will be by approval only.</p>
-<a href="/">Go to OnDuty</a>
-<small>© 2026 Travis Harlow. All rights reserved.</small>
-</main>
+<iframe id="app" title="OnDuty demos" allow="autoplay; clipboard-write"></iframe>
+<script>
+{
+/* Front door for the locked demo. The page people see, the approval list and the demo itself live in the Chiefs app's script (Demo.gs). Nothing private is in this file. */
+const APP_URL='https://script.google.com/macros/s/AKfycbx_4CV8Kax1GIWLWPIhXvj63phKK9qSH93Kw6KzB1narnN-iNCDLag6GntvKeXHabCO/exec';
+const get=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
+/* An approved chief who is signed in to the Chiefs app doesn't sign in twice. */
+const token=()=>get('od.demo')||get('od.token');
+const q=new URLSearchParams({app:'demo'});
+const p=/[?&]p=(crew|onduty|command)\b/.exec(location.search);if(p)q.set('p',p[1]);
+if(token())q.set('t',token());
+document.getElementById('app').src=APP_URL+'?'+q;
+const fromGoogle=o=>{try{return /\.googleusercontent\.com$/.test(new URL(o).hostname)}catch(e){return false}};
+addEventListener('message',e=>{if(!fromGoogle(e.origin))return;const d=e.data||{};
+ try{if(d.onduty==='demo-token'){if(d.token)localStorage.setItem('od.demo',String(d.token));else localStorage.removeItem('od.demo')}
+  else if(d.onduty==='need-demo-token'&&token()&&e.source)e.source.postMessage({onduty:'demo-token',token:token()},e.origin)}catch(err){}});
+}
+</script>
 </body>
 </html>
