@@ -15,7 +15,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:#1d1d1d;font:16px/1.5 Inter,system-ui,sans-serif}
 header{background:var(--navy);color:#fff;border-bottom:3px solid var(--gold);padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
-header img{width:38px;height:38px;border-radius:9px}
+header .bk{display:flex;align-items:center;gap:5px;height:44px;padding:0 13px 0 10px;font-size:16px;font-weight:700}header .bk i{font:400 28px/1 Inter,sans-serif;margin-top:-4px}header #newBtn{height:44px;display:flex;align-items:center;padding:0 13px}
 header b{font:700 20px/1.1 Oswald,sans-serif;letter-spacing:.02em;display:block}
 header small{color:var(--gold);font-size:12px;font-weight:600}
 header .sp{flex:1}
@@ -86,10 +86,10 @@ input:focus,textarea:focus{border-color:#6db4ff;box-shadow:0 0 16px rgba(61,155,
 </head>
 <body>
 <header>
- <img src="icon-180.png" alt="OnDuty patch">
+ <a href="./" id="appBtn" class="bk" role="button"><i>‹</i>Back</a>
  <div><b>Meeting Minutes</b><small id="ed">DC Chiefs Version</small></div>
  <div class="sp"></div>
- <a href="./" id="appBtn" style="margin-right:6px">‹ App</a><a href="#" id="newBtn">New</a>
+ <a href="#" id="newBtn">New</a>
 </header>
 <main>
  <div class="steps"><span id="s1" class="on">1 · Record</span><span id="s2">2 · Clean up</span><span id="s3">3 · Send</span></div>
@@ -103,6 +103,7 @@ input:focus,textarea:focus{border-color:#6db4ff;box-shadow:0 0 16px rgba(61,155,
    <button class="rbtn" id="rBtn" aria-label="Start recording">RECORD</button>
    <div class="timer" id="timer">00:00</div>
    <div class="state" id="rState">Tap Record. Lay the phone face up near the speakers.</div>
+   <button type="button" class="btn" id="ownPage" hidden>Try it on its own page</button>
   </div>
   <div class="row" style="margin-top:6px"><button class="btn" id="pauseBtn" disabled>Pause</button><button class="btn navy" id="stopBtn" disabled>Stop &amp; break it down</button></div>
   <label style="margin-top:14px">Live transcript <small>· saved on this phone as you go</small></label>
@@ -142,7 +143,7 @@ input:focus,textarea:focus{border-color:#6db4ff;box-shadow:0 0 16px rgba(61,155,
   <p class="mut" style="margin:8px 0 0">Saved only on this device. Nobody else can see them, including the app owner.</p>
  </section>
 
- <p class="mut" style="text-align:center">Speech is turned into text by your phone's built-in speech service (Apple on iPhone, Google on Android). Keep the screen on and the page open while recording.<br>© 2026 Travis Harlow. All rights reserved.</p>
+ <p class="mut" style="text-align:center">Speech is turned into text by your phone's built-in speech service (Apple on iPhone, Google on Android). <span id="keepNote">Keep the screen on and this page open while recording.</span><br>© 2026 Travis Harlow. All rights reserved.</p>
 </main>
 
 <script>
@@ -166,6 +167,12 @@ const saveCur=()=>store.set('current',M);
 /* ---------- speech ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(!SR)$('noSR').hidden=false;
+/* Inside the app (recdock.js) this page sits over the app, so Back leaves it running. On its own page, leaving stops it. */
+const DOCK=(()=>{try{return /[?&]in=app/.test(location.search)&&parent!==window&&parent.RecDock||null}catch(e){return null}})();
+const RECTEXT=DOCK?'Recording. Tap Back to use the app while it records.':'Recording. Keep this page open.';
+let up=false,downAt=0;
+const deaf=()=>on&&!paused&&!up&&Date.now()-downAt>6000;
+const tell=()=>{if(DOCK)DOCK.state({on,paused,secs:elapsed(),deaf:deaf()})};
 let rec=null,on=false,paused=false,interim='',tick=null,startAt=0,base=0,lock=null,lastFinal=0;
 function setStep(n){['s1','s2','s3'].forEach((s,i)=>$(s).classList.toggle('on',i===n-1));$('recCard').hidden=n!==1;$('edCard').hidden=n!==2;$('sendCard').hidden=n!==3;scrollTo({top:0,behavior:'smooth'})}
 function elapsed(){return base+(on&&!paused?(Date.now()-startAt)/1000:0)}
@@ -175,27 +182,35 @@ function drawTimer(){$('timer').textContent=fmt(elapsed())}
 async function keepAwake(){try{if('wakeLock' in navigator)lock=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&on&&!paused)keepAwake()});
 
-function makeRec(){const r=new SR();r.continuous=true;r.interimResults=true;r.lang='en-US';
+function makeRec(){const r=new SR();r.continuous=true;r.interimResults=true;r.lang='en-US';r.onstart=()=>{up=true};
  r.onresult=e=>{interim='';for(let i=e.resultIndex;i<e.results.length;i++){const res=e.results[i],txt=res[0].transcript.trim();if(!txt)continue;
    if(res.isFinal){const t=elapsed();M.segs.push({t:Math.max(0,t-2),x:txt,gap:lastFinal?t-lastFinal:0});lastFinal=t;saveCur()}else interim+=(interim?' ':'')+txt}
   drawLive()};
- r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){stopAll();$('rState').textContent='Microphone is blocked. Allow the microphone for this page in your browser settings, then tap Record.'}
+ r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){stopAll();$('rState').textContent='Microphone is blocked. Allow the microphone for this page in your browser settings, then tap Record.';if(DOCK)$('ownPage').hidden=false}
   else if(e.error==='network'){$('rState').textContent='No connection. Transcribing needs signal; it will keep trying.'}};
- r.onend=()=>{if(on&&!paused){setTimeout(()=>{if(on&&!paused)try{r.start()}catch(e){}},250)}};
+ r.onend=()=>{up=false;downAt=Date.now();if(on&&!paused){setTimeout(()=>{if(on&&!paused)try{r.start()}catch(e){}},250)}};
  return r}
 
 function startRec(){if(!SR){$('rState').textContent='Live transcribing is not available in this browser.';return}
  rec=rec||makeRec();try{rec.start()}catch(e){}
  on=true;paused=false;startAt=Date.now();keepAwake();
  $('rBtn').classList.add('on');$('rBtn').classList.remove('paused');$('rBtn').textContent='REC';$('rBtn').setAttribute('aria-label','Recording');
- $('pauseBtn').disabled=false;$('pauseBtn').textContent='Pause';$('stopBtn').disabled=false;$('rState').textContent='Recording. Keep this page open.';
- clearInterval(tick);tick=setInterval(()=>{drawTimer();M.secs=elapsed()},1000)}
+ $('pauseBtn').disabled=false;$('pauseBtn').textContent='Pause';$('stopBtn').disabled=false;$('rState').textContent=RECTEXT;
+ clearInterval(tick);downAt=Date.now();up=false;tell();tick=setInterval(()=>{drawTimer();M.secs=elapsed();tell();if(deaf())$('rState').textContent='Not hearing words right now. It keeps trying. Check your signal.';else if(!paused&&/^Not hearing/.test($('rState').textContent))$('rState').textContent=RECTEXT},1000)}
 function pauseRec(){if(!on)return;if(!paused){base=elapsed();paused=true;try{rec.stop()}catch(e){}
-  $('rBtn').classList.remove('on');$('rBtn').classList.add('paused');$('rBtn').textContent='PAUSED';$('pauseBtn').textContent='Resume';$('rState').textContent='Paused. Tap Resume to keep going.';saveCur()}
- else{paused=false;startAt=Date.now();try{rec.start()}catch(e){}$('rBtn').classList.add('on');$('rBtn').classList.remove('paused');$('rBtn').textContent='REC';$('pauseBtn').textContent='Pause';$('rState').textContent='Recording. Keep this page open.'}}
+  $('rBtn').classList.remove('on');$('rBtn').classList.add('paused');$('rBtn').textContent='PAUSED';$('pauseBtn').textContent='Resume';$('rState').textContent='Paused. Tap Resume to keep going.';saveCur();tell()}
+ else{paused=false;startAt=downAt=Date.now();try{rec.start()}catch(e){}$('rBtn').classList.add('on');$('rBtn').classList.remove('paused');$('rBtn').textContent='REC';$('pauseBtn').textContent='Pause';$('rState').textContent=RECTEXT}}
 function stopAll(){if(on){base=elapsed();M.secs=base}on=false;paused=false;clearInterval(tick);try{rec&&rec.stop()}catch(e){}try{lock&&lock.release()}catch(e){}lock=null;interim='';
- $('rBtn').classList.remove('on','paused');$('rBtn').textContent=M.segs.length?'RESUME':'RECORD';$('pauseBtn').disabled=true;$('stopBtn').disabled=!M.segs.length;drawTimer();drawLive();saveCur()}
+ $('rBtn').classList.remove('on','paused');$('rBtn').textContent=M.segs.length?'RESUME':'RECORD';$('pauseBtn').disabled=true;$('stopBtn').disabled=!M.segs.length;drawTimer();drawLive();saveCur();tell()}
 
+/* Back: nothing said so far is lost */
+const keepWords=()=>{if(interim){M.segs.push({t:elapsed(),x:interim,gap:0});interim=''}M.secs=elapsed();saveCur()};
+$('appBtn').onclick=e=>{e.preventDefault();if(DOCK){saveCur();DOCK.back();return}
+ const b=$('appBtn');if(on&&!paused&&b.dataset.arm!=='1'){b.dataset.arm='1';$('rState').textContent='Going back stops the recording. Your words are saved. Tap Back again to leave.';setTimeout(()=>{b.dataset.arm='';if(on&&!paused)$('rState').textContent=RECTEXT},5000);return}
+ if(on)stopAll();if(history.length>1)history.back();else location.href='./'};
+addEventListener('pagehide',keepWords);
+$('ownPage').onclick=()=>{top.location.href=location.pathname};
+if(DOCK)$('keepNote').textContent='Keep the app open and the screen on while recording. You can use the rest of the app.';
 $('rBtn').onclick=()=>{if(!on)startRec();else pauseRec()};
 $('pauseBtn').onclick=pauseRec;
 $('stopBtn').onclick=()=>{stopAll();if(!M.sorted||(!M.disc&&!M.dec&&!M.act))breakDown();else if(M.segs.length>(M.nSorted??M.segs.length))addNew();fillEd();setStep(2)};
@@ -232,7 +247,7 @@ function saveTo(){M.to=$('tTo').value.trim();if(M.to)store.set('to',M.to);saveCu
 $('mailBtn').onclick=()=>{saveTo();const body=text();
  if(body.length>1800&&navigator.clipboard){navigator.clipboard.writeText(body).catch(()=>{});$('sMsg').textContent='Long minutes: your mail app opens with the start of the text, and the full text is copied. Paste it in to be safe.'}
  else $('sMsg').textContent='Your mail app opened with the minutes. Review and tap Send there.';
- location.href='mailto:'+encodeURIComponent(M.to).replace(/%2C/g,',').replace(/%40/g,'@')+'?subject='+encodeURIComponent(subj())+'&body='+encodeURIComponent(body.length>1800?body.slice(0,1800)+'\n\n[Full minutes copied: paste here]':body)};
+ (DOCK?top:window).location.href='mailto:'+encodeURIComponent(M.to).replace(/%2C/g,',').replace(/%40/g,'@')+'?subject='+encodeURIComponent(subj())+'&body='+encodeURIComponent(body.length>1800?body.slice(0,1800)+'\n\n[Full minutes copied: paste here]':body)};
 $('shareBtn').onclick=async()=>{saveTo();if(navigator.share){try{await navigator.share({title:subj(),text:text()});$('sMsg').textContent='Shared.'}catch(e){}}else{$('copyBtn').click()}};
 $('copyBtn').onclick=async()=>{saveTo();try{await navigator.clipboard.writeText(text());$('sMsg').textContent='Copied. Paste it into any email or document.'}catch(e){$('sMsg').textContent='Copy did not work here. Use Download instead.'}};
 $('dlBtn').onclick=()=>{saveTo();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text()],{type:'text/plain'}));a.download=(subj().replace(/[^\w\- ]+/g,'').trim()||'minutes')+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};

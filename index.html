@@ -210,6 +210,7 @@ details p{padding:0 0 14px;color:var(--soft);font-size:16px}
 </div>
 <p class="fine">Access is by approval only. © 2026 Travis Harlow. All rights reserved. OnDuty and Command On Scene are proprietary.</p>
 </main>
+<script src="recdock.js"></script>
 <script>
 {
 // Paste the Apps Script web app URL here after deploying (ends in /exec).
@@ -261,7 +262,8 @@ const inside=(src,ifr)=>{try{let w=src;for(let i=0;i<5&&w;i++){if(w===ifr.conten
 addEventListener('message',e=>{if(!fromGoogle(e.origin))return;const d=e.data||{};
  try{if(d.onduty==='token'){if(d.token){localStorage.setItem('od.token',String(d.token));signedIn()}else localStorage.removeItem('od.token')}
   else if(d.onduty==='keep'&&KEEP.test(d.k)&&inside(e.source,$('app')))localStorage.setItem('od.keep.'+d.k,JSON.stringify(d.v))
-  else if(d.onduty==='need-keep'&&inside(e.source,$('app'))){const all={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('od.keep.'))all[k.slice(8)]=JSON.parse(localStorage.getItem(k))}e.source.postMessage({onduty:'kept',all},e.origin)}
+  else if(d.onduty==='need-keep'&&inside(e.source,$('app'))){const all={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('od.keep.'))all[k.slice(8)]=JSON.parse(localStorage.getItem(k))}e.source.postMessage({onduty:'kept',all,rec:!!window.RecDock},e.origin)}
+  else if(d.onduty==='recorder'&&window.RecDock&&inside(e.source,$('app')))RecDock.open()
   else if(d.onduty==='need-token'){const t=localStorage.getItem('od.token');if(t&&e.source)e.source.postMessage({onduty:'token',token:t},e.origin)}}catch(err){}});
 
 /* ---- the steps ---- */
