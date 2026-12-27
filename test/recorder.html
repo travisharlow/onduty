@@ -153,11 +153,11 @@ header a{flex:none}header a.bk i{flex:none}header b,header small{overflow-wrap:n
 
 <script>
 // AREA SETTING: label at the top (match the app's EDITION)
-const EDITION='DC Chiefs Version';
+const EDITION='Recorder test';
 document.getElementById('ed').textContent=EDITION;
 
 const $=id=>document.getElementById(id);
-const store={get(k,d){try{const v=localStorage.getItem('odm.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('odm.'+k,JSON.stringify(v))}catch(e){}}};
+const store={get(k,d){try{const v=localStorage.getItem('odtest.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('odtest.'+k,JSON.stringify(v))}catch(e){}}};
 const pad=n=>String(n).padStart(2,'0');
 const fmt=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return(h?h+':'+pad(m):pad(m))+':'+pad(s%60)};
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
