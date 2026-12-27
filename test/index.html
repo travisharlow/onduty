@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>OnDuty · Recorder test</title>
+<link rel="icon" href="../icon-32.png">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:calc(env(safe-area-inset-top) + 24px) 20px 90px;background:linear-gradient(180deg,#0f2d5a,#050d1c 45%);color:#fff;font:17px/1.45 Inter,system-ui,sans-serif}
+main{max-width:520px;margin:0 auto}h1{margin:0 0 6px;font:600 28px Oswald,Inter,sans-serif}p{margin:0 0 18px;color:#c8d6ee}
+button.go{min-height:52px;padding:0 24px;border:1px solid #8cc4ff;border-radius:14px;background:linear-gradient(180deg,#2f7fdc,#1a56ad);color:#fff;font:700 18px Inter,system-ui,sans-serif}
+ol{margin:24px 0 0;padding-left:24px}li{margin:0 0 12px}small{color:#a9bddc}
+</style>
+</head>
+<body>
+<main>
+<h1>Recorder test</h1>
+<p>This is the fixed recorder. Nothing you record here mixes with your saved minutes.</p>
+<button class="go" type="button" id="go">Open the recorder</button>
+<ol>
+<li>Tap Record and say a sentence.</li>
+<li>Tap Pause, then Resume, and say another.</li>
+<li>Tap Back, then the red bar, and say another.</li>
+<li>Go to your home screen for 10 seconds, come back, and say one more.</li>
+</ol>
+<p><small>New words should show up each time. If they don't, the recorder should say so.</small></p>
+</main>
+<script src="recdock.js"></script>
+<script>document.getElementById('go').onclick=()=>RecDock.open()</script>
+</body>
+</html>
