@@ -62,6 +62,7 @@ body{background:radial-gradient(90% 42% at 82% -6%,rgba(61,155,255,.34),transpar
 #app,#chiefs{background:#050f25}.card{background:linear-gradient(180deg,#153765,#0c2147);border-color:#34639f;box-shadow:inset 0 1px 0 rgba(170,210,255,.3),0 8px 20px rgba(0,0,0,.36)}
 ol li::before{background:#1a58ad;border-color:#8cc4ff}.big,#qrShare{border:1px solid #8cc4ff;background:linear-gradient(180deg,#2f7fdc,#1a58ad);box-shadow:0 0 16px rgba(61,155,255,.35)}
 .tabs button.on{background:linear-gradient(180deg,#2874cf,#164f9f);color:#fff}
+body.bar{--rectop:calc(env(safe-area-inset-top) + 40px)}
 </style>
 </head>
 <body>
@@ -111,6 +112,7 @@ ol li::before{background:#1a58ad;border-color:#8cc4ff}.big,#qrShare{border:1px s
  <p class="fine">Only people who have been approved can sign in. © 2026 Travis Harlow. All rights reserved. OnDuty and Command On Scene are proprietary.</p>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="../recdock.js"></script>
 <script>
 {
 // Paste the Apps Script web app URL here after deploying (ends in /exec).
@@ -131,9 +133,14 @@ const CHIEFS_URL='https://script.google.com/macros/s/AKfycbx_4CV8Kax1GIWLWPIhXvj
 const inside=(src,ifr)=>{try{let w=src;for(let i=0;i<5&&w;i++){if(w===ifr.contentWindow)return true;if(w===w.parent)break;w=w.parent}}catch(e){}return false};
 function showChiefs(){const f=$('chiefs');if(!f.src){let t='';try{t=localStorage.getItem('od.token')||''}catch(e){}f.src=CHIEFS_URL+(t?'?t='+encodeURIComponent(t):'')}f.hidden=false;$('bar').hidden=false;document.body.classList.add('bar')}
 function showCrew(){$('chiefs').hidden=true;$('bar').hidden=true;document.body.classList.remove('bar')}
+/* The Chiefs app's own records (minutes, hours, goals, settings) are kept here on this phone. They are never sent anywhere. */
+const KEEP=/^(p\.(minutes|hours|goals)|me|minDraft|bk|rot|anchor|mine|chg|shiftSet|chatSeen|welcomeSeen)$/;
 addEventListener('message',e=>{if(!fromGoogle(e.origin))return;const d=e.data||{};
  const key=inside(e.source,$('chiefs'))?'od.token':'odcrew.token';
  try{if(d.onduty==='token'){if(d.token)localStorage.setItem(key,String(d.token));else localStorage.removeItem(key)}
+  else if(d.onduty==='keep'&&KEEP.test(d.k)&&inside(e.source,$('chiefs')))localStorage.setItem('od.keep.'+d.k,JSON.stringify(d.v))
+  else if(d.onduty==='need-keep'&&inside(e.source,$('chiefs'))){const all={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('od.keep.'))all[k.slice(8)]=JSON.parse(localStorage.getItem(k))}e.source.postMessage({onduty:'kept',all,rec:!!window.RecDock},e.origin)}
+  else if(d.onduty==='recorder'&&window.RecDock&&inside(e.source,$('chiefs')))RecDock.open()
   else if(d.onduty==='need-token'){const t=localStorage.getItem(key);if(t&&e.source)e.source.postMessage({onduty:'token',token:t},e.origin)}
   else if(d.onduty==='open-chiefs'&&key==='odcrew.token'){if(e.source)e.source.postMessage({onduty:'ok'},e.origin);showChiefs()}}catch(err){}});
 $('toCrew').onclick=showCrew;
