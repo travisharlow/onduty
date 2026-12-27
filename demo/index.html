@@ -12,14 +12,18 @@
 <style>
 html,body{margin:0;height:100%;background:#0a1c40}
 body{box-sizing:border-box;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-iframe{display:block;width:100%;height:100%;border:0}
+body{display:flex;flex-direction:column}iframe{display:block;width:100%;flex:1;min-height:0;border:0}
+#back{flex:none;display:flex;align-items:center;min-height:44px;padding:0 14px;color:#fff;background:#0B2545;border-bottom:1px solid #34639f;font:600 16px system-ui,sans-serif;text-decoration:none}#back[hidden]{display:none}
 </style>
 </head>
 <body>
+<a id="back" href="../" hidden>‹ Back to OnDuty</a>
 <iframe id="app" title="OnDuty demos" allow="autoplay; clipboard-write"></iframe>
 <script>
 {
 /* Front door for the locked demo. The page people see, the approval list and the demo itself live in the Chiefs app's script (Demo.gs). Nothing private is in this file. */
+/* Opened from the Chiefs app, or saved to the Home Screen where there is no browser bar: show a way back. */
+try{document.getElementById('back').hidden=!(navigator.standalone||matchMedia('(display-mode: standalone)').matches||document.referrer.startsWith(location.origin+'/'))}catch(e){}
 const APP_URL='https://script.google.com/macros/s/AKfycbx_4CV8Kax1GIWLWPIhXvj63phKK9qSH93Kw6KzB1narnN-iNCDLag6GntvKeXHabCO/exec';
 const get=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
 /* An approved chief who is signed in to the Chiefs app doesn't sign in twice. */
